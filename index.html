@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: blob:; media-src 'self' https: blob:; connect-src https://graphql.anilist.co https://*.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animore | Watch anime</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#140f2b;--card:#211a42;--line:#3a3066;--text:#f4efff;--dim:#b3a9d6;--pink:#ff7eb6;--gold:#ffd58a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 Manrope,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:"Shippori Mincho B1",serif;line-height:1.2}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 20px;font-weight:600}
+button.main{background:var(--pink);border-color:var(--pink);color:#2a0b1b}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 5vw;background:rgba(20,15,43,.85);backdrop-filter:blur(12px)}
+.logo{font-size:1.7rem;color:var(--pink)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;min-height:520px;padding:30px 5vw;background:radial-gradient(circle at 75% 40%,#5b3a8e,transparent 55%);overflow:hidden;position:relative}
+.hero h1{font-size:clamp(2.4rem,6vw,4.8rem)}
+.hero p{color:var(--dim);max-width:46ch;margin:18px 0 26px}
+.hero .art{animation:float 6s ease-in-out infinite}
+.art svg,.art img{width:100%;display:block}
+.hero .art{max-width:430px;justify-self:center;width:100%;border-radius:220px 220px 24px 24px;overflow:hidden;border:2px solid var(--gold)}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.petal{position:absolute;top:-20px;width:12px;height:9px;background:#ffb3d4;border-radius:100% 0;opacity:.8;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(-140px,640px) rotate(600deg)}}
+main{padding:40px 5vw 70px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 26px}
+input{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%}
+.tools input{max-width:280px;margin-left:auto}
+.tools [aria-pressed=true]{background:var(--text);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.card{padding:0;border-radius:18px;overflow:hidden;background:var(--card);text-align:left;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-8px);box-shadow:0 14px 34px rgba(255,126,182,.3)}
+.card .art{aspect-ratio:4/5}
+.card .art>*{height:100%;object-fit:cover}
+.card div.info{padding:12px 14px}
+.card small{display:block;color:var(--dim);font-weight:400}
+dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(92vw,720px)}
+dialog::backdrop{background:rgba(8,5,20,.8)}
+#reg{width:min(92vw,400px)}
+form{display:grid;gap:12px;margin-top:14px}
+.screen{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:14px 0;display:grid;place-items:center;text-align:center;padding:20px}
+.screen video{width:100%;height:100%}
+footer{padding:26px 5vw;border-top:1px solid var(--line);color:var(--dim)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:30px}.tools input{max-width:none;margin:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.petal{display:none}}
+.hero{gap:30px}.count{font:800 1.5rem Manrope,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.hero .art{aspect-ratio:2/3;max-width:340px;border-radius:170px 170px 24px 24px}.art img{object-fit:cover;height:100%}
+.card .count{display:block;font-size:.95rem}h2{margin-top:34px}select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px}
+.screen iframe{width:100%;height:100%;border:0}#more{display:block;margin:26px auto 0}
+#home[hidden],#site[hidden]{display:none}
+#home{text-align:center}summary{cursor:pointer;text-align:left;padding:22px 5vw;font-weight:600}
+details a{display:block;text-align:left;padding:8px 5vw;color:var(--text)}
+.panel{background:var(--card);padding:48px 20px}.wrap{max-width:620px;margin:auto}
+.big{font:800 3.4rem Manrope,sans-serif;letter-spacing:-2px}.big span{color:var(--pink)}
+#find{display:flex;grid-template-columns:none;gap:12px;margin:26px 0}
+#find input{background:#fff;color:#140f2b;padding:18px}#find button{padding:0 24px;border-radius:14px}
+#top{text-align:left}#top button{border:0;padding:4px 10px 4px 0;font-weight:400;text-align:left}
+#watch{display:block;width:100%;margin-top:26px;padding:18px;border-radius:14px}
+.about{padding:34px 20px}.about p{color:var(--dim);margin:12px 0 22px}
+header{justify-content:flex-start}header details summary{padding:0;font-size:1.6rem;list-style:none}
+header details nav{position:absolute;left:0;top:100%;background:var(--card);padding:10px 0;width:220px}
+#find2{margin-left:auto;border:0;font-size:1.6rem;padding:0 6px}#account{background:var(--pink);color:#2a0b1b;border:0;border-radius:10px}#hello{display:none}
+#hero{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:440px;background-size:cover;background-position:center}
+#hero h1{font-size:clamp(1.9rem,6vw,3.6rem);max-width:18ch;margin:8px 0 18px}#rank{color:var(--pink);font-size:1.4rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}.arrows{position:absolute;right:12px;bottom:30px;display:grid;gap:8px}
+.arrows button{border-radius:8px;background:#3a3066cc;padding:10px 16px}
+.follow{margin:16px;padding:18px;text-align:center;background:var(--card);border-radius:22px}.follow a{display:inline-block;margin:8px 6px 0;padding:10px 20px;border-radius:12px;background:#5865f2;color:#fff;text-decoration:none}
+.follow a:first-of-type{background:#229ed9}
+h2{color:var(--pink)}#trending{display:flex;gap:16px;overflow-x:auto;padding:16px 0}
+#trending button{display:flex;flex:none;gap:8px;border:0;border-radius:0;padding:0;height:260px}
+#trending span{writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-height:100%}
+#trending img{width:170px;height:100%;object-fit:cover}
+h2{font-size:1.25rem}header .logo{font-size:1.35rem}
+.topbar{position:relative;display:flex;background:var(--card)}.topbar summary{padding:16px 20px}
+header{gap:10px;padding-left:16px;padding-right:16px}header details summary,summary{list-style:none;font-size:1.1rem;white-space:nowrap}
+header details nav,.topbar nav{position:absolute;left:0;right:0;top:100%;width:auto;background:#000;padding:16px 0;z-index:9}
+details nav a{display:block;text-align:center;padding:14px;color:#fff;text-decoration:none;font-size:1.1rem}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Poppins:wght@700&family=Noto+Sans+Khmer:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body,button,input,select,.count,#hero h1,h2,h3{font-family:Geist,system-ui,sans-serif}
+body{font-size:14px}:lang(km) *,:lang(hi) *{font-family:"Noto Sans Khmer","Noto Sans Devanagari",system-ui,sans-serif!important;letter-spacing:0!important}.ui{background:var(--card);color:var(--text);border-radius:10px;padding:6px}summary,details nav a{font-size:17px}header details summary{font-size:17px}
+h2{font-size:20px}h3{font-size:18px}#hero h1{font-size:32px}#rank{font-size:17px}.count,.card .count{font-size:13px}
+.logo,.big{font-family:Poppins,sans-serif;font-weight:700}header .logo{font-size:28px}.big{font-size:52px}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 28px}
+.lists button{display:flex;gap:12px;width:100%;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0}
+.lists img{width:52px;height:70px;object-fit:cover;border-radius:6px;flex:none}.lists small{display:block;color:var(--dim);font-weight:400}.lists b{color:var(--pink);font-size:18px;width:26px;flex:none}
+#genres{display:flex;flex-wrap:wrap;gap:8px}#genres button{padding:6px 14px;background:var(--card)}
+header{backdrop-filter:none;background:var(--bg)}
+#drawer nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(80vw,340px);overflow-y:auto;background:rgba(33,26,66,.94);backdrop-filter:blur(14px);padding:12px 0 40px;box-shadow:0 0 0 100vmax #0008;animation:slide .25s}
+@keyframes slide{from{transform:translateX(-100%)}}
+#drawer nav a{text-align:left;padding:14px 22px;border-bottom:1px solid var(--line)}
+#closeMenu{position:sticky;top:0;z-index:1;min-height:48px;background:#211a42;touch-action:manipulation;border:0;margin:0 8px 10px;font-size:17px}.quick{display:grid;gap:8px;padding:0 18px 8px}
+#drawer .quick a{text-align:center;border:1px solid var(--pink);border-radius:999px;padding:9px;color:var(--pink)}
+#drawer p{padding:14px 22px 6px;font-size:17px}#menuGenres{display:grid;grid-template-columns:1fr 1fr}#menuGenres button{border:0;text-align:left;padding:8px 22px}
+.sharebar{display:flex;align-items:center;gap:14px;padding:20px 16px}.sharebar b{color:var(--pink)}
+.av{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--pink);font-weight:700}
+#share2{margin-left:auto;background:#8fd13f;border:0;color:#16220a}
+.comments{background:var(--card);padding:18px 16px}.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tabs button{border-color:transparent;padding:8px 14px}
+.tabs [aria-pressed=true]{border-color:var(--pink);color:var(--pink)}.tabs label{margin-left:auto}.tabs input{width:auto}
+#clist{display:flex;gap:14px;overflow-x:auto;padding-top:12px}
+.cm{flex:none;width:280px;background:#ffffff12;border:1px solid var(--line);border-radius:16px;padding:18px;overflow-wrap:anywhere}
+.cm header{position:static;padding:0;background:none}.cm p{margin:14px 0;font-style:italic}.cm small{display:block;color:var(--pink)}
+.gbox{background:var(--card);padding:16px}#genres{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#genres button{background:none;border:0;border-radius:0;text-align:left;padding:8px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ff4d55}
+#genres button:nth-child(8n+2){color:#4a90ff}#genres button:nth-child(8n+3){color:#22c55e}#genres button:nth-child(8n+4){color:#f5b400}
+#genres button:nth-child(8n+5){color:#b565ff}#genres button:nth-child(8n+6){color:#ff4fa3}#genres button:nth-child(8n+7){color:#14c4b0}#genres button:nth-child(8n){color:#ff7a1a}
+#genres.less button:nth-child(n+19){display:none}#gmore{width:100%;margin-top:12px;border:0;border-radius:6px;background:var(--line)}
+.shares{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.shares a{padding:6px 14px;border-radius:999px;background:var(--line);color:var(--text);text-decoration:none}
+#now{color:var(--pink);font-weight:700}.audio{display:flex;gap:12px;padding:8px 0;border-top:1px dashed var(--line)}.audio[hidden]{display:none}
+.audio div{display:flex;flex-wrap:wrap;gap:8px}.audio [aria-pressed=true]{background:var(--pink);color:#2a0b1b}#report{color:var(--gold)}
+</style>
+<style>
+:root{--bg:#0d0a1f;--card:#1a1438;--line:#ffffff1c;--ease:cubic-bezier(.2,.7,.2,1)}
+h2,#show h3,#home h2,header .logo,.big{font-family:"Shippori Mincho B1",serif}
+header{background:var(--bg);border-bottom:1px solid var(--line)}
+button{transition:translate .25s var(--ease),box-shadow .25s,background-color .25s}
+button:not(.card):hover{translate:0 -2px}
+button.main{background:linear-gradient(110deg,#ff7eb6,#ffb18f,#ff7eb6);background-size:200% 100%;border:0;box-shadow:0 8px 28px #ff7eb64d}
+button.main:hover{background-position:100% 0;box-shadow:0 12px 36px #ff7eb680}
+main{padding-top:20px;max-width:1280px;margin:auto}
+h2{color:var(--text);font-size:26px;margin:46px 0 18px}
+h2::after{content:"";display:block;width:56px;height:2px;margin-top:8px;background:linear-gradient(90deg,var(--gold),transparent)}
+#show{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;border:1px solid var(--line);min-height:440px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;padding:36px;box-shadow:0 30px 80px #0009}
+#show[hidden]{display:none}
+#backdrop{position:absolute;inset:-30px;z-index:-2;background:center/cover;filter:blur(18px) saturate(1.3);animation:drift 18s ease-in-out infinite alternate}
+#show::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d0a1ff2,#0d0a1f99 55%,#0d0a1f40),linear-gradient(transparent 40%,#0d0a1fe6)}
+#show h3{font-size:clamp(28px,5vw,52px);max-width:16ch;margin-bottom:10px}
+#featMeta{color:var(--dim);margin-bottom:22px}
+#poster{width:250px;aspect-ratio:2/3;object-fit:cover;border-radius:18px;border:1px solid #ffd58a80;box-shadow:0 24px 60px #000a;align-self:center}
+#show.swap>div:not(#backdrop),#show.swap>#poster{animation:enter .8s var(--ease) both}
+#show.swap>#poster{animation-delay:.12s}
+#dots{display:flex;gap:8px;margin-top:24px}
+#dots button{width:22px;height:4px;padding:0;border:0;background:#fff4}
+#dots button[aria-pressed=true]{width:44px;background:var(--gold)}
+#feed .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}
+.card{position:relative;border:1px solid var(--line);transition:transform .45s var(--ease),box-shadow .45s,border-color .45s,opacity .7s,translate .7s var(--ease)}
+.card .art{aspect-ratio:2/3;overflow:hidden}
+.card .art>*{width:100%;transition:scale .8s var(--ease)}
+.card div.info{position:absolute;left:0;right:0;bottom:0;padding:48px 12px 12px;background:linear-gradient(transparent,#0d0a1fe6 55%,#0d0a1f);font-weight:600}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fff3 50%,transparent 65%);translate:-110% 0;transition:translate .8s var(--ease);pointer-events:none}
+.card:hover,.card:focus-visible{transform:translateY(-8px);border-color:#ffd58a99;box-shadow:0 22px 44px #000a,0 0 30px #ff7eb633}
+.card:hover img{scale:1.07}.card:hover::after{translate:110% 0}
+.card.wait{opacity:0;translate:0 28px}
+#home{min-height:100vh;background:var(--bg);position:relative;isolation:isolate;overflow:hidden}
+#home::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(circle at 25% 30%,#7b3fb8aa,transparent 35%),radial-gradient(circle at 78% 22%,#ff5fa266,transparent 30%),radial-gradient(circle at 60% 75%,#2d6cdf55,transparent 35%);animation:drift 16s ease-in-out infinite alternate}
+#home .panel{background:none;padding-top:90px}
+#home .big{font-size:clamp(56px,12vw,108px);letter-spacing:0;background:linear-gradient(100deg,#fff,#ff7eb6,#ffd58a,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+#home .big span{color:inherit}
+#home .wrap>*{animation:enter .9s var(--ease) both}
+#home .wrap>:nth-child(2){animation-delay:.12s}#home .wrap>:nth-child(3){animation-delay:.24s}
+#home .panel .big{animation:shine 8s linear infinite,enter .9s var(--ease) both}
+@keyframes enter{from{opacity:0;translate:0 24px}}
+@keyframes drift{to{transform:scale(1.12) translate(2%,-2%)}}
+@keyframes shine{to{background-position:-300% 0}}
+@media(max-width:700px){#show{grid-template-columns:1fr;padding:22px;gap:20px;min-height:0}#poster{order:-1;width:170px;justify-self:center}#feed .grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+#home .panel{min-height:90vh;display:flex;flex-direction:column;justify-content:center}#home .panel .wrap{width:100%}
+#aboutText{text-align:left;border-top:1px solid var(--line);margin-top:32px}
+#aboutText h2{font-size:30px}#aboutText h3{margin:30px 0 4px;color:var(--gold)}
+#aboutText p{line-height:1.8;margin:10px 0}#aboutText b{color:var(--text)}
+#ribbon{position:relative;overflow:hidden;border-bottom:1px solid #ffd58a59;box-shadow:0 24px 60px #0008}
+#ribbon[hidden]{display:none}
+#reel{display:flex;width:max-content;animation:roll 60s linear infinite}
+#reel button{position:relative;flex:none;width:min(82vw,560px);aspect-ratio:16/9;padding:0;margin-right:10px;border:0;border-radius:0;overflow:hidden;translate:none}
+#reel img{width:100%;height:100%;object-fit:cover;transition:scale .7s var(--ease)}
+#reel button:hover img,#reel button:focus-visible img{scale:1.08}
+#ribbon:hover #reel,#ribbon:focus-within #reel{animation-play-state:paused}
+@keyframes roll{to{transform:translateX(-50%)}}
+#home .panel{min-height:55vh;padding-top:40px}
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+#home #share{display:inline-flex;align-items:center;gap:10px;position:relative;overflow:hidden;padding:16px 30px;border:2px solid transparent;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(#1a1438,#1a1438) padding-box,conic-gradient(from var(--spin),#ff7eb6,#ffd58a,#7dd3fc,#b565ff,#ff7eb6) border-box;animation:spin 4s linear infinite,glow 3s ease-in-out infinite}
+#share::before{content:"✦";color:var(--gold);font-size:20px;animation:twinkle 2s ease-in-out infinite}
+#share::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff4 50%,transparent 65%);translate:-110% 0;animation:sweep 3.5s ease-in-out infinite;pointer-events:none}
+#home #share:hover{translate:0 -4px;scale:1.04}
+@keyframes spin{to{--spin:360deg}}
+@keyframes glow{0%,100%{box-shadow:0 8px 24px #ff7eb633}50%{box-shadow:0 10px 44px #b565ff99}}
+@keyframes twinkle{50%{transform:rotate(90deg) scale(1.3)}}
+@keyframes sweep{60%,100%{translate:110% 0}}
+@media(prefers-reduced-motion:reduce){#ribbon{overflow-x:auto}}
+#reel span{position:absolute;left:0;right:0;bottom:0;padding:32px 14px 12px;background:linear-gradient(transparent,#0d0a1f);font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+/* Feature banner animation */
+#show{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--spin),#ff7eb6,#ffd58a,#7dd3fc,#b565ff,#ff7eb6) border-box;animation:spin 6s linear infinite,glow 4s ease-in-out infinite}
+#show::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff26 50%,transparent 60%);translate:-110% 0;animation:sweep 5s ease-in-out infinite}
+#show.swap>#poster{animation:enter .9s var(--ease) .1s both,hover3d 5s ease-in-out 1s infinite}
+#poster{box-shadow:0 24px 60px #000a,0 0 46px #ff7eb655}
+#show.swap>div:not(#backdrop){animation:none}
+#show.swap h3,#show.swap #featMeta,#show.swap #featPlay{animation:enter .8s var(--ease) both}
+#show.swap #featMeta{animation-delay:.15s}
+#show.swap #featPlay{animation:enter .8s var(--ease) .3s both,pulse 2.4s ease-out 1.2s infinite}
+#dots button{position:relative;overflow:hidden}
+#dots button[aria-pressed=true]{background:#fff4}
+#dots button[aria-pressed=true]::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:fill 7s linear both}
+#show:hover #dots button::after,#show:focus-within #dots button::after{animation-play-state:paused}
+@keyframes hover3d{50%{transform:translateY(-10px) perspective(800px) rotateY(7deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff7eb6aa}70%,100%{box-shadow:0 0 0 16px #ff7eb600}}
+@keyframes fill{from{transform:scaleX(0)}}
+.card .ttl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+</style>
+<style>
+/* Premium header and language menu */
+header{gap:12px;padding:12px 14px;background:linear-gradient(180deg,#1a1438,#0d0a1f);border-bottom:1px solid #ffd58a40;box-shadow:0 10px 30px #0008}
+header #drawer>summary{font-size:0;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px}
+header #drawer>summary::before{content:"☰";font-size:20px}
+header .logo{font-size:25px;background:linear-gradient(100deg,#ff7eb6,#ffd58a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#account,#account2{flex:none;white-space:nowrap;font-size:13px;padding:8px 14px;border-radius:999px;background:linear-gradient(110deg,#ff7eb6,#ffd58a);box-shadow:0 6px 18px #ff7eb640}
+.lp.ui{position:relative;z-index:20;flex:none;padding:0;background:none}
+.lp.ui>summary{list-style:none;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid #ffd58a80;background:#ffffff0d;color:var(--gold)}
+.lp summary::-webkit-details-marker{display:none}
+.lp>div{position:absolute;right:0;top:calc(100% + 10px);width:180px;display:grid;gap:4px;padding:8px;border-radius:18px;border:1px solid #ffd58a59;background:#1a1438f5;box-shadow:0 24px 60px #000c}
+.lp>div button{display:flex;justify-content:space-between;border:0;border-radius:12px;padding:12px 14px;text-align:left;color:var(--text)}
+.lp>div button[aria-pressed=true]{background:linear-gradient(110deg,#ff7eb633,#ffd58a26);color:var(--gold)}
+.lp>div button[aria-pressed=true]::after{content:"✓"}
+.card{border-radius:20px;border-color:#ffd58a2e;box-shadow:0 14px 34px #0007}
+h2::after{width:72px;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff7eb6,#ffd58a,transparent)}
+.me.av{width:40px;height:40px;padding:0;overflow:hidden;border:2px solid var(--gold)}.me[hidden]{display:none}
+.topbar .me:not([hidden])~.lp{margin-right:10px!important}header{padding-right:10px}
+#prof{width:min(92vw,380px);padding:0;overflow-x:hidden;border-radius:28px;border:1px solid #ffd58a66;background:linear-gradient(180deg,#1d1640,#0f0b24);box-shadow:0 40px 100px #000d,0 0 60px #ff7eb626}
+#prof .cover{position:relative;height:112px;padding:18px 22px;background:radial-gradient(circle at 85% 10%,#ffd58a80,transparent 45%),linear-gradient(120deg,#4b2a85,#a8468f,#ff7eb6)}
+#prof #pClose{position:absolute;top:12px;right:12px;width:36px;height:36px;padding:0;border:0;background:#0006;color:#fff}
+.pbody{padding:0 22px 22px;text-align:center}
+.pwrap{position:relative;width:104px;margin:-52px auto 12px}
+#pAv{width:104px;height:104px;font-size:30px;border:3px solid var(--gold);box-shadow:0 0 0 5px #1d1640,0 10px 30px #000a}
+.cam{position:absolute;right:-4px;bottom:0;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#ffd58a,#ff7eb6);border:3px solid #1d1640;cursor:pointer;overflow:hidden}
+.cam input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}.cam:focus-within{outline:3px solid #fff}
+.who b{display:block;font-size:20px}.who span{display:block;color:var(--dim);overflow-wrap:anywhere}
+.stat{margin:16px 0;padding:10px;border-radius:16px;border:1px solid #ffd58a33;background:#ffffff0a}
+.stat b{display:block;font-size:22px;color:var(--gold)}.stat span{color:var(--dim);font-size:12px}
+#pForm{text-align:left;margin:0}#pForm label span{display:block;margin:0 0 4px 4px;font-size:12px;color:var(--gold)}
+#pForm input{background:#ffffff0a;border-radius:14px;padding:12px 14px}
+#pForm .main{margin-top:6px;padding:13px;background:linear-gradient(110deg,#ffd58a,#ff7eb6)}
+#pOut{width:100%;margin-top:10px;border-color:#ff6b7a66;color:#ff8f9b}
+.av .fill{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#prof .cover{height:150px;overflow:hidden}
+.cover .fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover h3{position:relative;text-shadow:0 2px 8px #000}#prof #pClose{z-index:1}
+.bgbtn{position:absolute;right:12px;bottom:12px;z-index:1;padding:6px 12px;border-radius:999px;background:#0009;color:#fff;font-size:12px;cursor:pointer;overflow:hidden}
+.bgbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+.pwrap{z-index:2}#pForm small{color:var(--dim)}
+/* smaller language button, bigger animated avatar */
+.lp.ui>summary{font-size:11px;padding:5px 9px}
+.me.av,#pAv{border:3px solid transparent;background:linear-gradient(#1a1438,#1a1438) padding-box,conic-gradient(from var(--spin),#ff7eb6,#ffd58a,#7dd3fc,#b565ff,#ff7eb6) border-box;animation:spin 4s linear infinite,glow 3s ease-in-out infinite}
+.me.av{width:52px;height:52px}
+#pAv{width:128px;height:128px;font-size:36px}.pwrap{width:128px;margin-top:-64px}
+#prof[open]{animation:rise .5s var(--ease)}
+@keyframes rise{from{opacity:0;translate:0 40px;scale:.94}}
+#prof[open] .pwrap{animation:pop .6s var(--ease) .15s both}
+@keyframes pop{from{opacity:0;scale:.5}}
+#prof[open] .who,#prof[open] .stat,#prof[open] #pForm,#prof[open] #pOut{animation:enter .6s var(--ease) .25s both}
+#prof[open] .stat{animation-delay:.32s}#prof[open] #pForm{animation-delay:.4s}#prof[open] #pOut{animation-delay:.48s}
+#prof .cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#fff3 50%,transparent 60%);translate:-110% 0;animation:sweep 4s ease-in-out infinite}
+#pForm .main{background-size:200% 100%;animation:shine 6s linear infinite}
+/* language button: a little bigger and further left */
+.lp.ui>summary{font-size:13px;padding:7px 11px}
+header{gap:8px}header .lp.ui{margin-right:10px}
+.topbar .lp.ui,.topbar .me:not([hidden])~.lp{margin-right:22px!important}
+/* menu button: bigger, styled like the language button */
+header #drawer>summary{width:41px;height:41px;border-radius:999px;border-color:#ffd58a80;background:#ffffff0d;color:var(--gold)}
+header #drawer>summary::before{font-size:21px}
+.topbar>details>summary{align-self:center;margin:10px 12px;padding:7px 13px;font-size:16px;font-weight:700;border:1px solid #ffd58a80;border-radius:999px;background:#ffffff0d;color:var(--gold)}
+</style>
+<style>
+/* Only one login form at a time */
+form[hidden]{display:none!important}
+#reg{max-height:88dvh;overflow-y:auto}
+#staffLink[hidden]{display:none!important}
+/* Register-only fields */
+#form:not(.joining) :is(#name,#toLogin),#form.joining :is(button.main,#forgot){display:none}
+#form.joining #signup{background:linear-gradient(110deg,#ff7eb6,#ffd58a);color:#2a0b1b;border:0}
+/* Cinematic profile */
+#prof{width:min(94vw,420px);max-height:92dvh}
+#prof::backdrop{background:radial-gradient(circle at 50% 30%,#3a1d6ecc,#000000f2 70%);backdrop-filter:blur(8px)}
+#prof[open]{animation:cine .8s var(--ease)}
+@keyframes cine{from{opacity:0;scale:1.08;filter:blur(14px) brightness(1.8)}}
+#prof .cover{height:210px;background-size:200% 200%;animation:aurora 10s ease-in-out infinite alternate}
+@keyframes aurora{to{background-position:100% 100%}}
+#prof .cover .fill{animation:kenburns 16s ease-in-out infinite alternate}
+@keyframes kenburns{to{transform:scale(1.18) translate(-3%,-3%)}}
+#prof .cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#0009,transparent 30%,transparent 55%,#1d1640),radial-gradient(transparent 55%,#0008)}
+#prof .cover h3,#prof #pClose,#prof .bgbtn{z-index:2}
+#prof .bgbtn{bottom:74px}
+#prof .cover h3{letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--gold);animation:title 1.4s var(--ease) both}
+@keyframes title{from{opacity:0;letter-spacing:.8em}}
+.sparks{position:absolute;inset:0;z-index:1;pointer-events:none}
+.sparks i{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#ffd58a;box-shadow:0 0 10px 3px #ff7eb6;animation:spark 6s linear infinite}
+.sparks i:nth-child(1){left:12%}.sparks i:nth-child(2){left:28%;animation-delay:2s}.sparks i:nth-child(3){left:46%;animation-delay:4s}
+.sparks i:nth-child(4){left:63%;animation-delay:1s}.sparks i:nth-child(5){left:78%;animation-delay:3s}.sparks i:nth-child(6){left:90%;animation-delay:5s}
+@keyframes spark{from{opacity:0}20%{opacity:1}to{opacity:0;transform:translate(24px,-210px)}}
+#prof .who b{font:800 26px "Shippori Mincho B1",serif;background:linear-gradient(100deg,#fff,#ff7eb6,#ffd58a,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.role{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:999px;border:1px solid #ffd58a80;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+#prof .stat{backdrop-filter:blur(8px);box-shadow:inset 0 0 24px #ff7eb61f}
+dialog[open]{animation:rise .4s var(--ease)}
+#show{min-height:480px}
+.spot{color:var(--pink);font-weight:700;margin-bottom:6px;animation:enter .6s var(--ease) both}
+.arrow2{display:flex;gap:8px;margin-top:14px}.arrow2 button{width:42px;height:38px;padding:0;border-radius:10px;background:#0008}
+#top10{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 14px}
+#top10 button{flex:none;width:190px;display:flex;align-items:flex-end;gap:6px;padding:0;border:0;border-radius:0;scroll-snap-align:start;text-align:left}
+#top10 b{font:800 30px Poppins,sans-serif;color:var(--pink);width:40px;flex:none;border-top:3px solid var(--pink);text-align:center}
+#top10 div{width:144px}#top10 img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;display:block;transition:scale .5s var(--ease),filter .3s}
+#top10 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+#top10 button:hover img,#top10 button:focus-visible img{scale:1.05;filter:brightness(1.15)}
+.badge{position:absolute;top:10px;left:10px;z-index:1;padding:2px 9px;border-radius:7px;background:linear-gradient(110deg,#ffd58a,#ff7eb6);color:#2a0b1b;font-size:11px;font-weight:700}
+.grid>p{grid-column:1/-1;min-height:120px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(100deg,#1a1438 30%,#2c2258 50%,#1a1438 70%) 0/300% 100%;animation:shine 2s linear infinite}
+.rise{animation:enter .8s var(--ease) both}
+.sakura{position:fixed;top:-30px;z-index:40;width:var(--s);height:calc(var(--s)*.8);border-radius:100% 0 100% 40%;background:linear-gradient(135deg,#ffe3ef,#ff8fc0);box-shadow:0 0 8px #ff7eb680;opacity:.75;pointer-events:none;animation:drop linear infinite,flow ease-in-out infinite alternate}
+@keyframes drop{to{top:105vh;transform:translateX(var(--x)) rotate(540deg)}}
+@keyframes flow{from{translate:-22px 0;scale:1 1}to{translate:22px 0;scale:.55 1}}
+@media(max-width:400px){header{gap:6px;padding-left:10px;padding-right:10px}header .lp.ui{margin-right:0}header .logo{font-size:21px}}
+/* Cinematic colour wash */
+#site::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 20%,#6d2fb055,transparent 35%),radial-gradient(circle at 85% 30%,#ff5fa233,transparent 32%),radial-gradient(circle at 50% 90%,#1f8fb033,transparent 40%);animation:drift 16s ease-in-out infinite alternate}
+#site{position:relative;isolation:isolate}
+/* Comment cards must not inherit the page header style */
+.cm header{box-shadow:none;border:0}
+/* Premium login and register */
+#reg{border-radius:28px;border:2px solid transparent;background:linear-gradient(#1d1640f7,#0f0b24f7) padding-box,conic-gradient(from var(--spin),#ff7eb6,#ffd58a,#7dd3fc,#b565ff,#ff7eb6) border-box;box-shadow:0 40px 100px #000d,0 0 60px #b565ff40}
+#reg[open]{animation:cine .8s var(--ease),spin 6s linear infinite}
+#reg::backdrop{background:radial-gradient(circle at 50% 30%,#4b2280cc,#000000f2 70%);backdrop-filter:blur(8px)}
+#rTitle{text-align:center;font:800 28px "Shippori Mincho B1",serif;background:linear-gradient(100deg,#fff,#ff7eb6,#ffd58a,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+#reg input{transition:border-color .3s,box-shadow .3s}
+#reg input:focus{outline:0;border-color:#ff7eb6;box-shadow:0 0 0 4px #ff7eb633,0 0 24px #ff7eb655}
+#reg[open] form>*{animation:enter .6s var(--ease) both}
+#reg[open] form>:nth-child(2){animation-delay:.08s}#reg[open] form>:nth-child(3){animation-delay:.16s}#reg[open] form>:nth-child(n+4){animation-delay:.24s}
+/* Cinematic home menu */
+.topbar{z-index:30}
+.topbar nav{overflow:hidden;max-height:calc(100dvh - 90px);overflow-y:auto;border-bottom:1px solid #ffd58a66;border-radius:0 0 28px 28px;box-shadow:0 40px 80px #000c,0 0 50px #b565ff40}
+.topbar details nav{background:radial-gradient(circle at 15% 0%,#7b3fb8cc,transparent 50%),radial-gradient(circle at 90% 60%,#ff5fa266,transparent 45%),radial-gradient(circle at 30% 100%,#1f8fb055,transparent 45%),#120c2af7;background-size:180% 180%}
+.topbar details[open] nav{animation:curtain .6s var(--ease),aurora 9s ease-in-out .6s infinite alternate}
+@keyframes curtain{from{opacity:0;clip-path:inset(0 0 100% 0);filter:brightness(2) blur(8px)}to{clip-path:inset(0)}}
+.topbar nav a{margin:6px 22px;border:1px solid #ffffff14;border-radius:16px;background:#ffffff0a;font-weight:700;letter-spacing:.04em;transition:background .3s,border-color .3s,scale .3s}
+.topbar details[open] nav a{animation:slidein .6s var(--ease) both}
+@keyframes slidein{from{opacity:0;translate:-40px 0;filter:blur(6px)}}
+.topbar nav a:nth-of-type(2){animation-delay:.07s!important}.topbar nav a:nth-of-type(3){animation-delay:.14s!important}.topbar nav a:nth-of-type(4){animation-delay:.21s!important}.topbar nav a:nth-of-type(5){animation-delay:.28s!important}.topbar nav a:nth-of-type(n+6){animation-delay:.35s!important}
+.topbar nav a:hover,.topbar nav a:focus-visible,.topbar nav a:active{scale:1.03;border-color:#ffd58a99;background:linear-gradient(110deg,#ff7eb640,#ffd58a26)}
+/* Smaller home menu */
+.topbar details nav{left:12px;right:auto;top:calc(100% + 4px);width:230px;padding:8px 0;border:1px solid #ffd58a66;border-radius:20px}
+.topbar details nav a{margin:4px 10px;padding:9px 12px;font-size:14px;border-radius:12px}
+/* Animore logo */
+.navLogo{width:26px;height:26px;vertical-align:-5px;margin-right:4px;filter:drop-shadow(0 0 6px #ff7eb6aa)}
+.heroLogo{display:block;width:104px;height:104px;margin:0 auto 6px;animation:logoIn 1.2s cubic-bezier(.2,.7,.2,1) both,glow 3s ease-in-out 1.2s infinite alternate}
+.bloom{transform-origin:60px 60px;animation:turn 18s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+@keyframes logoIn{from{opacity:0;scale:.3;rotate:-180deg}}
+@keyframes glow{from{filter:drop-shadow(0 0 8px #ff7eb677)}to{filter:drop-shadow(0 0 24px #ff7eb6)}}
+@media(prefers-reduced-motion:reduce){.bloom,.heroLogo{animation:none}}
+@media(max-width:400px){.navLogo{width:22px;height:22px;margin-right:2px}header .logo{font-size:19px}}
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgG%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%2210%22%20y1%3D%2210%22%20x2%3D%22110%22%20y2%3D%22110%22%3E%3Cstop%20stop-color%3D%22%23ff7eb6%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ff9ecb%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffd58a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Cpath%20transform%3D%22rotate%280%2060%2060%29%22%20d%3D%22M60%2058C46%2050%2035%2030%2048%2010L60%2019L72%2010C85%2030%2074%2050%2060%2058Z%22%20fill%3D%22url%28%23lgG%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20transform%3D%22rotate%2872%2060%2060%29%22%20d%3D%22M60%2058C46%2050%2035%2030%2048%2010L60%2019L72%2010C85%2030%2074%2050%2060%2058Z%22%20fill%3D%22url%28%23lgG%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20transform%3D%22rotate%28144%2060%2060%29%22%20d%3D%22M60%2058C46%2050%2035%2030%2048%2010L60%2019L72%2010C85%2030%2074%2050%2060%2058Z%22%20fill%3D%22url%28%23lgG%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20transform%3D%22rotate%28216%2060%2060%29%22%20d%3D%22M60%2058C46%2050%2035%2030%2048%2010L60%2019L72%2010C85%2030%2074%2050%2060%2058Z%22%20fill%3D%22url%28%23lgG%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20transform%3D%22rotate%28288%2060%2060%29%22%20d%3D%22M60%2058C46%2050%2035%2030%2048%2010L60%2019L72%2010C85%2030%2074%2050%2060%2058Z%22%20fill%3D%22url%28%23lgG%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2220%22%20fill%3D%22%231d1640%22%20stroke%3D%22%23ffd58a%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M54%2050L71%2060L54%2070Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgG" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="110" y2="110"><stop stop-color="#ff7eb6"/><stop offset=".55" stop-color="#ff9ecb"/><stop offset="1" stop-color="#ffd58a"/></linearGradient><g id="lgP"><path transform="rotate(0 60 60)" d="M60 58C46 50 35 30 48 10L60 19L72 10C85 30 74 50 60 58Z" fill="url(#lgG)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path transform="rotate(72 60 60)" d="M60 58C46 50 35 30 48 10L60 19L72 10C85 30 74 50 60 58Z" fill="url(#lgG)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path transform="rotate(144 60 60)" d="M60 58C46 50 35 30 48 10L60 19L72 10C85 30 74 50 60 58Z" fill="url(#lgG)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path transform="rotate(216 60 60)" d="M60 58C46 50 35 30 48 10L60 19L72 10C85 30 74 50 60 58Z" fill="url(#lgG)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path transform="rotate(288 60 60)" d="M60 58C46 50 35 30 48 10L60 19L72 10C85 30 74 50 60 58Z" fill="url(#lgG)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g><g id="lgC"><circle cx="60" cy="60" r="20" fill="#1d1640" stroke="#ffd58a" stroke-width="3"/><path d="M54 50L71 60L54 70Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></defs></svg>
+<div id="home">
+  <div class="topbar"><button class="me av ttl" aria-label="My profile" style="order:3;align-self:center;margin-right:10px" hidden></button><button id="account2" style="order:3;align-self:center;margin-right:12px">Login</button><select class="ui" aria-label="Language" style="order:2;margin:8px 12px 8px auto"></select><details><summary>☰ Menu</summary><nav><a href="#" data-mode="home">Home</a><a href="#watch" data-mode="movies">Movies</a><a href="#watch" data-mode="tv">TV Series</a><a href="#watch" data-mode="popular">Most Popular</a><a href="#watch" data-mode="airing">Top Airing</a></nav></details></div>
+  <div id="ribbon" aria-label="Latest anime"><div id="reel"></div></div>
+  <div class="panel"><div class="wrap">
+    <svg class="heroLogo" viewBox="0 0 120 120" aria-hidden="true"><g class="bloom"><use href='#lgP'/></g><use href="#lgC"/></svg>
+    <div class="big">Ani<span>more</span></div>
+    <form id="find"><input id="q" type="search" placeholder="Search anime…" aria-label="Search anime" required><button class="main">Search</button></form><div id="sug" class="lists"></div>
+    
+    <button class="main" id="watch">Watch anime →</button>
+  </div></div>
+  <div class="about wrap">
+    <button id="share">Share Animore with friends</button>
+    <article id="aboutText">
+      <h2>About Animore</h2>
+      <p>Animore is a website for anime fans who want to know what is new and what is airing now. Instead of making you dig through long lists, it puts the latest releases and ongoing shows up front.</p>
+      <h3>What you can do here</h3>
+      <p><b>See new releases.</b> Discover anime that started recently, with cover art and genres at a glance.</p>
+      <p><b>Follow airing shows.</b> Check the countdown to the next episode when its date is known.</p>
+      <p><b>Find your next anime.</b> Search by title or browse by genre, such as action, romance, fantasy and slice of life.</p>
+      <p><b>Join the conversation.</b> Write comments, like them and share Animore with your friends. Comments are currently saved only on your own device.</p>
+      <h3>Where the information comes from</h3>
+      <p>Anime details and images come from AniList. Episodes can be played here when our staff have uploaded them, and some titles also link to official streaming services.</p>
+      <p>You can explore Animore for free, without creating an account.</p>
+    </article>
+  </div>
+</div>
+<div id="site" hidden>
+<header>
+  <details id="drawer"><summary>☰ Menu</summary><nav>
+    <button id="closeMenu">‹ Close menu</button>
+    <div class="quick"><button id="lang">EN / JP titles</button><a id="community" target="_blank" rel="noopener">Community</a></div>
+   <a href="#" data-mode="home">Home</a><a href="#watch" data-mode="movies">Movies</a><a href="#watch" data-mode="tv">TV Series</a><a href="#watch" data-mode="ova">OVAs</a><a href="#watch" data-mode="ona">ONAs</a><a href="#watch" data-mode="special">Specials</a><a href="#watch" data-mode="popular">Most Popular</a><a href="#watch" data-mode="airing">Top Airing</a><p>Genre</p><div id="menuGenres"></div>
+  </nav></details>
+  <a class="logo" href="#" style="text-decoration:none"><svg class="navLogo" viewBox="0 0 120 120" aria-hidden="true"><g class="bloom"><use href='#lgP'/></g><use href="#lgC"/></svg>Animore</a>
+  <button id="find2" aria-label="Search">⌕</button>
+  <select class="ui" aria-label="Language"></select><button class="me av ttl" aria-label="My profile" hidden></button><span id="hello"></span><button id="account">Login</button>
+</header>
+
+<main>
+  <p id="error" role="alert" hidden>Anime data could not load. Check your internet, wait a minute, then refresh.</p>
+  <div id="feed">
+  <section id="show" aria-label="Featured new release" hidden>
+    <div id="backdrop"></div>
+    <div><p class="spot" id="spot"></p><h3 id="featTitle"></h3><p id="featMeta"></p><button class="main" id="featPlay">▶ Watch now</button><div id="dots"></div><div class="arrow2"><button id="prevS" aria-label="Previous">‹</button><button id="nextS" aria-label="Next">›</button></div></div>
+    <img id="poster" alt="">
+  </section>
+  <h2>Top 10 airing</h2><div id="top10"></div>
+  <h2>Featured seasons</h2><div class="grid" id="picks"><p>Loading…</p></div>
+  <h2>New releases</h2><div class="grid" id="fresh"><p>Loading…</p></div>
+  <h2>Now airing</h2><div class="grid" id="airing"><p>Loading…</p></div>
+  <h2>Completed</h2><div class="grid" id="done"><p>Loading…</p></div>
+  <h2>Genres</h2><div class="gbox"><div id="genres"></div><button id="gmore">Show Less</button></div>
+  </div>
+  <section id="browse" hidden>
+  <button id="back">‹ Back to home</button>
+  <h2 id="browseTitle">Browse new anime</h2>
+  <div class="tools"><select id="genre" aria-label="Genre"><option value="">All new anime</option></select>
+    <input id="search" type="search" placeholder="Search anime" aria-label="Search anime"></div>
+  <div class="grid" id="all"></div>
+  <p id="empty" hidden>No anime found. Try another title or genre.</p>
+  <button id="more">Show more</button>
+  </section>
+</main>
+<div class="sharebar"><div class="av">AM</div><div><b>Share Animore</b><br>to your friends</div><button id="share2" aria-label="Share">⤴ Share</button></div>
+<div class="comments">
+  <div class="tabs"><button id="newest" aria-pressed="true">Newest Comments</button><button id="topc" aria-pressed="false">Top Comments</button><label><input type="checkbox" id="showC" checked> Show</label></div>
+  <div id="cbox">
+    <form id="cform"><input id="ctitle" placeholder="Anime title" aria-label="Anime title" maxlength="80" required><input id="ctext" placeholder="Write a comment" aria-label="Comment" maxlength="200" required><button class="main">Post comment</button></form>
+    <div id="clist"></div>
+  </div>
+</div>
+<div class="follow">Follow us<br><a href="#" id="telegram">Telegram</a><a href="#" id="discord">Discord</a></div>
+<footer>Animore. Anime data and images from AniList. Only upload videos and images you have the right to share.</footer>
+</div>
+
+<dialog id="player" aria-labelledby="pTitle">
+  <h3 id="pTitle"></h3>
+  <div class="shares"><a id="sFb" target="_blank" rel="noopener noreferrer">Facebook</a><a id="sX" target="_blank" rel="noopener noreferrer">X</a><a id="sWa" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="sTg" target="_blank" rel="noopener noreferrer">Telegram</a></div>
+  <div class="screen" id="screen"></div>
+  <p id="now"></p>
+  <div class="audio"><b>SUB</b><div id="sub"></div></div>
+  <div class="audio"><b>DUB</b><div id="dub"></div></div>
+  <p><a id="report" target="_blank" rel="noopener noreferrer">Report a problem</a></p>
+  <p id="official"></p>
+  <button id="closePlayer">Close</button>
+</dialog>
+
+<dialog id="prof" aria-labelledby="prTitle">
+  <div class="cover" id="pCover"><div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><label class="bgbtn">🖼 <span>Add background</span><input id="bgFile" type="file" accept="image/jpeg,image/png" aria-label="Add background"></label><h3 id="prTitle">My profile</h3><button id="pClose" aria-label="Close">✕</button></div>
+  <div class="pbody">
+    <div class="pwrap"><div class="av ttl" id="pAv"></div><label class="cam" title="Change photo">📷<input id="pFile" type="file" accept="image/*,video/mp4,video/webm" aria-label="Change photo"></label></div>
+    <div class="ttl who"><b id="pName"></b><span id="pMail"></span></div>
+    <p class="role" id="pRole"></p>
+      <p class="stat"><b id="pCount"></b><span>My comments</span></p>
+    <form id="pForm"><label><span>Name</span><input id="pEdit" maxlength="30" required></label><small>🔒 <span>Email can’t be changed.</span></small><button class="main">Save profile</button></form>
+    <a id="staffLink" href="staff.html" hidden style="display:block;margin-bottom:10px;padding:12px;border-radius:999px;border:1px solid #ffd58a80;color:var(--gold);text-decoration:none">🛠 Staff panel</a>
+    <button id="pOut">Log out</button>
+  </div>
+</dialog>
+
+<dialog id="reg" aria-labelledby="rTitle">
+  <h3 id="rTitle">Log in or register</h3>
+  <form id="form">
+    <input id="name" placeholder="Name (optional)" aria-label="Name" maxlength="30">
+    <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required>
+    <input id="pw" type="password" placeholder="Password (8+ characters)" aria-label="Password" minlength="8" autocomplete="current-password" required>
+    <button class="main">Log in</button>
+    <button type="button" id="signup">Create account</button>
+    <button type="button" id="toLogin">‹ Back to log in</button>
+    <button type="button" id="forgot">Forgot password?</button>
+    <button type="button" id="skip">Keep watching without account</button>
+  </form>
+  <form id="reset" hidden>
+    <input id="rEmail" type="email" placeholder="Email" aria-label="Email" required>
+    <button type="button" id="rSend">Send code</button>
+    <input id="rCode" inputmode="numeric" pattern="[0-9]{6,10}" placeholder="Code from your email" aria-label="Code from your email" autocomplete="one-time-code" required>
+    <input id="rPw" type="password" placeholder="New password (8+ characters)" aria-label="New password" minlength="8" autocomplete="new-password" required>
+    <button class="main">Save new password</button>
+    <button type="button" id="rBack">‹ Back to log in</button>
+  </form>
+  <p id="authMsg" role="status" style="color:var(--gold);margin-top:12px"></p>
+</dialog>
+
+<script>
+// Site language. Anime names stay in English/Japanese.
+const SUBS = {en:"English", km:"ខ្មែរ (AI)", hi:"हिन्दी (AI)"};
+let ui = "en";
+try{ ui = localStorage.getItem("animoreUi") || "en"; }catch(e){}
+const T = {
+"☰ Menu":["☰ ម៉ឺនុយ","☰ मेनू"],"‹ Close menu":["‹ បិទម៉ឺនុយ","‹ मेनू बंद करें"],
+"Home":["ទំព័រដើម","होम"],"Movies":["ភាពយន្ត","फ़िल्में"],"TV Series":["ស៊េរីទូរទស្សន៍","टीवी सीरीज़"],"Most Popular":["ពេញនិយមបំផុត","सबसे लोकप्रिय"],"Top Airing":["កំពុងចាក់ផ្សាយល្អបំផុត","शीर्ष प्रसारण"],"Specials":["ភាគពិសេស","विशेष"],
+"👤 Profile":["👤 ប្រវត្តិរូប","👤 प्रोफ़ाइल"],"My profile":["ប្រវត្តិរូបរបស់ខ្ញុំ","मेरी प्रोफ़ाइल"],"My comments":["មតិរបស់ខ្ញុំ","मेरी टिप्पणियाँ"],"Add background":["បន្ថែមផ្ទៃខាងក្រោយ","बैकग्राउंड जोड़ें"],"Email can’t be changed.":["មិនអាចប្ដូរអ៊ីមែលបានទេ។","ईमेल बदला नहीं जा सकता।"],"Save profile":["រក្សាទុកប្រវត្តិរូប","प्रोफ़ाइल सहेजें"],"Change photo":["ប្ដូររូបថត","फ़ोटो बदलें"],"Name (optional)":["ឈ្មោះ (មិនបង្ខំ)","नाम (वैकल्पिक)"],"Create account":["បង្កើតគណនី","खाता बनाएँ"],"Forgot password?":["ភ្លេចពាក្យសម្ងាត់?","पासवर्ड भूल गए?"],"Send code":["ផ្ញើកូដ","कोड भेजें"],"Save new password":["រក្សាទុកពាក្យសម្ងាត់ថ្មី","नया पासवर्ड सहेजें"],"‹ Back to log in":["‹ ត្រឡប់ទៅចូលគណនី","‹ लॉग इन पर लौटें"],"Code from your email":["កូដពីអ៊ីមែលរបស់អ្នក","ईमेल से मिला कोड"],"Search results":["លទ្ធផលស្វែងរក","खोज परिणाम"],"No names found.":["រកមិនឃើញឈ្មោះទេ។","कोई नाम नहीं मिला।"],"Search":["ស្វែងរក","खोजें"],"Search anime…":["ស្វែងរកអានីមេ…","ऐनिमे खोजें…"],"Search anime":["ស្វែងរកអានីមេថ្មី","नया ऐनिमे खोजें"],"Watch anime →":["មើលអានីមេ →","ऐनिमे देखें →"],"Share Animore with friends":["ចែករំលែក Animore ទៅមិត្តភក្តិ","Animore दोस्तों के साथ साझा करें"],
+"Add profile picture":["បន្ថែមរូបប្រវត្តិ","प्रोफ़ाइल फ़ोटो जोड़ें"],"Top 10 airing":["កំពូលទាំង ១០","टॉप 10 प्रसारण"],"Login":["ចូលគណនី","लॉग इन"],"Log out":["ចេញ","लॉग आउट"],"EN / JP titles":["ចំណងជើង EN / JP","EN / JP शीर्षक"],"Community":["សហគមន៍","समुदाय"],"Genre":["ប្រភេទ","शैली"],"Genres":["ប្រភេទ","शैलियाँ"],
+"▶ Watch now":["▶ មើលឥឡូវនេះ","▶ अभी देखें"],"Featured seasons":["រដូវកាលពិសេស","चुनिंदा सीज़न"],"New releases":["ចេញថ្មី","नई रिलीज़"],"Now airing":["កំពុងចាក់ផ្សាយ","अभी प्रसारित"],"Completed":["ចប់ហើយ","पूर्ण"],"Loading…":["កំពុងផ្ទុក…","लोड हो रहा है…"],
+"‹ Back to home":["‹ ត្រឡប់ទៅទំព័រដើម","‹ होम पर लौटें"],"Browse new anime":["រកមើលអានីមេថ្មី","नए ऐनिमे देखें"],"All new anime":["អានីមេថ្មីទាំងអស់","सभी नए ऐनिमे"],"Show more":["បង្ហាញបន្ថែម","और दिखाएँ"],"Show More":["បង្ហាញបន្ថែម","और दिखाएँ"],"Show Less":["បង្ហាញតិច","कम दिखाएँ"],"No anime found. Try another title or genre.":["រកមិនឃើញអានីមេទេ។","कोई ऐनिमे नहीं मिला।"],
+"Newest Comments":["មតិថ្មីបំផុត","नई टिप्पणियाँ"],"Top Comments":["មតិពេញនិយម","शीर्ष टिप्पणियाँ"],"Show":["បង្ហាញ","दिखाएँ"],"Post comment":["បង្ហោះមតិ","टिप्पणी करें"],"Write a comment":["សរសេរមតិ","टिप्पणी लिखें"],"Anime title":["ចំណងជើងអានីមេ","ऐनिमे का नाम"],
+"Close":["បិទ","बंद करें"],"Report a problem":["រាយការណ៍បញ្ហា","समस्या बताएँ"],"Log in or register":["ចូល ឬចុះឈ្មោះ","लॉग इन या रजिस्टर करें"],"Name":["ឈ្មោះ","नाम"],"Email":["អ៊ីមែល","ईमेल"],"Continue":["បន្ត","जारी रखें"],
+"Action":["សកម្មភាព","एक्शन"],"Adventure":["ផ្សងព្រេង","रोमांच"],"Comedy":["កំប្លែង","कॉमेडी"],"Drama":["ល្ខោន","ड्रामा"],"Fantasy":["ស្រមើស្រមៃ","फ़ैंटेसी"],"Horror":["រន្ធត់","हॉरर"],"Romance":["មនោសញ្ចេតនា","रोमांस"],"Sports":["កីឡា","खेल"],"Mystery":["អាថ៌កំបាំង","रहस्य"]
+};
+const n = ui === "km" ? 0 : 1;
+function tr(s){
+  const k = s.trim();
+  if(T[k]) return s.replace(k, T[k][n]);
+  return s.replace(/^(\d+) episodes$/, (m, x) => n ? `${x} एपिसोड` : `${x} ភាគ`)
+    .replace(/^You are watching episode (\d+) \((\w+)\)$/, (m, x, a) => n ? `आप एपिसोड ${x} (${a}) देख रहे हैं` : `អ្នកកំពុងមើលភាគ ${x} (${a})`)
+    .replace(/^Ep (\d+)/, (m, x) => n ? `एपिसोड ${x}` : `ភាគ ${x}`);
+}
+// Names and user text are never translated.
+const skip = ".ttl,.cm,#featTitle,#pTitle,#reel,.ui";
+function translate(el){
+  if(el.nodeType === 3){ if(!el.parentElement?.closest(skip)) { const t = tr(el.nodeValue); if(t !== el.nodeValue) el.nodeValue = t; } return; }
+  if(el.nodeType !== 1 || el.matches("script,style")) return;
+  if(el.placeholder) el.placeholder = tr(el.placeholder);
+  el.childNodes.forEach(translate);
+}
+const langs = [["en","English","EN"],["km","ខ្មែរ","KH"],["hi","हिन्दी","HI"]];
+document.querySelectorAll("select.ui").forEach(old => {
+  const box = document.createElement("details"), head = document.createElement("summary"), list = document.createElement("div");
+  box.className = "ui lp";
+  box.style.cssText = old.style.cssText;
+  head.textContent = "🌐 " + (langs.find(l => l[0] === ui) || langs[0])[2];
+  head.setAttribute("aria-label", "Language");
+  langs.forEach(([code, label]) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = label;
+    item.setAttribute("aria-pressed", code === ui);
+    item.onclick = () => { box.open = false; try{ localStorage.setItem("animoreUi", code); location.reload(); }catch(e){} };
+    list.append(item);
+  });
+  box.append(head, list);
+  old.replaceWith(box);
+});
+document.addEventListener("click", e => document.querySelectorAll(".lp[open]").forEach(d => { if(!d.contains(e.target)) d.open = false; }));
+if(ui !== "en"){
+  document.documentElement.lang = ui;
+  translate(document.body);
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(translate))).observe(document.body, {childList:true, subtree:true});
+}
+</script>
+<script>
+// Staff videos: AniList ID -> list of {episode, audio:"sub" or "dub", url}
+const myVideos = {};
+// Videos uploaded by staff (same two values as in upload.html)
+const SUPABASE_URL = "https://bdedzfeujajpwifaeytc.supabase.co", SUPABASE_KEY = "sb_publishable_W94gjkoGEDmNsGTmtBbhsQ_NboaYwF3";
+if(!SUPABASE_KEY.startsWith("YOUR"))
+  fetch(SUPABASE_URL + "/rest/v1/videos?select=anime_id,episode,audio,path,subs&order=episode.asc", {headers:{apikey:SUPABASE_KEY}})
+    .then(r => r.ok ? r.json() : [])
+    .then(list => list.forEach(v => (myVideos[v.anime_id] ||= []).push({episode:v.episode, audio:v.audio, subs:v.subs || {}, url:SUPABASE_URL + "/storage/v1/object/public/videos/" + v.path})))
+    .catch(() => {});
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+// Only this season's anime is shown (changes by itself each season)
+const today = new Date(), SEASON = ["WINTER","SPRING","SUMMER","FALL"][Math.floor((today.getMonth()+1)%12/3)], YEAR = today.getFullYear() + (today.getMonth() === 11 ? 1 : 0);
+const NEW = `season:${SEASON},seasonYear:${YEAR},`;
+const F = "id bannerImage episodes season seasonYear countryOfOrigin externalLinks{site url type} title{english romaji native} coverImage{extraLarge} genres trailer{id site} siteUrl startDate{year month day} nextAiringEpisode{airingAt episode}";
+let lang = "en";
+try{ lang = localStorage.getItem("animoreLang") || "en"; }catch(e){}
+// Khmer titles come from the Supabase "titles" table. Anime without one show the English title.
+const kmTitles = {};
+let kmReady = null;
+function loadKm(){
+  kmReady ||= fetch(SUPABASE_URL + "/rest/v1/titles?select=anime_id,km", {headers:{apikey:SUPABASE_KEY}})
+    .then(r => r.ok ? r.json() : [])
+    .then(list => list.forEach(t => kmTitles[t.anime_id] = t.km))
+    .catch(() => {});
+  return kmReady;
+}
+const fullName = a => (lang === "km" ? kmTitles[a.id] : lang === "jp" ? a.title.native : a.title.english) || a.title.english || a.title.romaji;
+
+// Hides anime with 30 or more episodes. Ongoing shows often have no total, so aired episodes count too.
+const isShort = a => (a.episodes || 0) < 30 && (a.nextAiringEpisode?.episode || 1) <= 30;
+// Every anime name on the site is short: no subtitle, and cut at a whole word if still long.
+function name(a){
+  // Khmer titles stay whole, because cutting them can break letters.
+  if(lang === "km" && kmTitles[a.id]) return kmTitles[a.id];
+  const t = fullName(a).split(/: | - /)[0];
+  return t.length <= 28 ? t : t.slice(0,29).replace(/\s+\S*$/, "").slice(0,28) + "…";
+}
+async function api(query, variables){
+  if(lang === "km") await loadKm();
+  try{
+    const r = await fetch("https://graphql.anilist.co", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({query, variables})});
+    const j = await r.json();
+    if(!r.ok || !j.data) throw 0;
+    $("error").hidden = true;
+    if(!variables?.q) for(const page of Object.values(j.data)) if(page.media) page.media = page.media.filter(isShort);
+    return j.data;
+  }catch(e){ $("error").hidden = false; return null; }
+}
+
+function countText(a){
+  const n = a.nextAiringEpisode;
+  if(!n){
+    const d = a.startDate;
+    return d.year ? "Expected " + [d.day, d.month && new Date(2000, d.month-1).toLocaleString("en",{month:"short"}), d.year].filter(Boolean).join(" ") : "Date not announced";
+  }
+  let s = Math.max(0, Math.floor(n.airingAt - Date.now()/1000));
+  if(!s) return "Episode " + n.episode + " is out";
+  const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return `Ep ${n.episode} in ${d}d ${h}h ${m}m ${s%60}s`;
+}
+
+function watch(a){
+  const list = myVideos[a.id] || [];
+  const show = v => {
+    $("screen").innerHTML = v ? `<video src="${esc(v.url)}" controls playsinline crossorigin="anonymous">${Object.entries(SUBS).filter(([k]) => v.subs[k]).map(([k, label]) => `<track kind="subtitles" srclang="${k}" label="${label}" src="${esc(SUPABASE_URL + "/storage/v1/object/public/videos/" + v.subs[k])}"${k === ui ? " default" : ""}>`).join("")}</video>`
+      : `<p>No episodes uploaded yet. <a href="${esc(a.siteUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--pink)">See details on AniList</a></p>`;
+    $("now").textContent = v ? `You are watching episode ${v.episode} (${v.audio})` : "";
+    for(const audio of ["sub","dub"]){
+      const buttons = list.filter(x => x.audio === audio).map(x => {
+        const b = document.createElement("button");
+        b.textContent = "Ep " + x.episode;
+        b.setAttribute("aria-pressed", x === v);
+        b.onclick = () => show(x);
+        return b;
+      });
+      $(audio).replaceChildren(...buttons);
+      $(audio).parentElement.hidden = !buttons.length;
+    }
+  };
+  show(list[0]);
+  const u = encodeURIComponent(location.href), t = encodeURIComponent(name(a) + " on Animore");
+  $("sFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + u;
+  $("sX").href = `https://twitter.com/intent/tweet?url=${u}&text=${t}`;
+  $("sWa").href = `https://wa.me/?text=${t}%20${u}`;
+  $("sTg").href = `https://t.me/share/url?url=${u}&text=${t}`;
+  $("report").href = $("telegram").href;
+}
+function play(a){
+  $("pTitle").textContent = name(a);
+  watch(a);
+  const links = (a.externalLinks || []).filter(l => l.type === "STREAMING" && /^https:/.test(l.url) && !/youtu\.?be/i.test(l.url));
+  $("official").innerHTML = links.length ? "Official places to watch: " + links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--pink);margin-right:10px">${esc(l.site)}</a>`).join("") : "";
+  $("player").showModal();
+}
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reveal = new IntersectionObserver(items => items.filter(x => x.isIntersecting).forEach((x, i) => {
+  setTimeout(() => x.target.classList.remove("wait"), i * 70);
+  reveal.unobserve(x.target);
+}));
+let picks = [], pick = 0, turn;
+function feature(i){
+  pick = (i + picks.length) % picks.length;
+  const a = picks[pick], img = a.coverImage.extraLarge;
+  $("spot").textContent = "#" + (pick + 1) + " Spotlight";
+  $("featTitle").textContent = name(a);
+  $("featMeta").textContent = "New release. " + a.genres.slice(0,3).join(", ");
+  $("poster").src = img; $("poster").alt = name(a) + " cover";
+  $("backdrop").style.backgroundImage = `url("${img}")`;
+  $("featPlay").onclick = () => play(a);
+  [...$("dots").children].forEach((d, n) => d.setAttribute("aria-pressed", n === pick));
+  $("show").classList.remove("swap"); void $("show").offsetWidth; $("show").classList.add("swap");
+  clearTimeout(turn);
+  if(!calm) turn = setTimeout(next, 7000);
+}
+// Waits while someone is watching or using the banner
+function next(){
+  if($("player").open || $("show").matches(":hover,:focus-within")) turn = setTimeout(next, 3000);
+  else feature(pick + 1);
+}
+function startShow(list){
+  picks = list.slice(0,5);
+  if(!picks.length) return;
+  $("dots").replaceChildren(...picks.map((a, n) => {
+    const d = document.createElement("button");
+    d.setAttribute("aria-label", "Show " + name(a));
+    d.onclick = () => feature(n);
+    return d;
+  }));
+  $("show").hidden = false;
+  feature(0);
+}
+const timers = [];
+function card(a, timed){
+  const b = document.createElement("button");
+  b.className = "card";
+  b.innerHTML = `<div class="art"><img loading="lazy" src="${esc(a.coverImage.extraLarge)}" alt="${esc(name(a))} cover"></div><div class="info"><span class="ttl">${esc(name(a))}</span><small>${esc(a.genres.slice(0,3).join(", "))}</small></div>`;
+  if(timed){
+    const c = document.createElement("span");
+    c.className = "count";
+    b.lastChild.appendChild(c);
+    timers.push([c, a]);
+  }
+  const eps = a.nextAiringEpisode ? a.nextAiringEpisode.episode - 1 : a.episodes;
+  if(eps){
+    const tag = document.createElement("span");
+    tag.className = "badge"; tag.textContent = "Ep " + eps;
+    // Added first, because other code expects .info to be the last child.
+    b.prepend(tag);
+  }
+  b.onclick = () => play(a);
+  if(!calm){ b.classList.add("wait"); reveal.observe(b); }
+  return b;
+}
+const tick = () => timers.forEach(([el, a]) => el.textContent = countText(a));
+
+function showBrowse(on){
+  $("browse").hidden = !on;
+  $("feed").hidden = on;
+}
+// Black Clover season 2 and Jujutsu Kaisen season 3 (AniList IDs), then finished 12 and 26 episode series.
+const PICKS = [195604, 172463];
+async function extras(){
+  const data = await api(`query($ids:[Int]){
+    picks:Page(perPage:10){media(type:ANIME,id_in:$ids){${F}}}
+    c12:Page(perPage:12){media(type:ANIME,countryOfOrigin:"JP",isAdult:false,format:TV,status:FINISHED,episodes:12,sort:POPULARITY_DESC){${F}}}
+    c26:Page(perPage:12){media(type:ANIME,countryOfOrigin:"JP",isAdult:false,format:TV,status:FINISHED,episodes:26,sort:POPULARITY_DESC){${F}}}}`, {ids:PICKS});
+  if(!data){ if(!lastExtras){ $("picks").textContent = $("done").textContent = ""; } return; }
+  const now_ = JSON.stringify(data);
+  if(now_ === lastExtras) return;
+  lastExtras = now_;
+  $("picks").replaceChildren(...PICKS.map(id => data.picks.media.find(a => a.id === id)).filter(Boolean).map(a => card(a, !!a.nextAiringEpisode)));
+  $("done").replaceChildren(...[...data.c12.media, ...data.c26.media].map(a => {
+    const c = card(a);
+    c.lastChild.querySelector("small").textContent = a.episodes + " episodes";
+    return c;
+  }));
+  tick();
+}
+// Endless poster banner on the first page. The list is doubled so the loop has no gap.
+function fillRibbon(list){
+  const seen = [...new Map(list.map(a => [a.id, a])).values()];
+  if(!seen.length){ $("ribbon").hidden = true; return; }
+  let set = seen;
+  while(set.length < 6) set = set.concat(seen);
+  $("reel").replaceChildren(...[...set, ...set].map((a, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<img src="${esc(a.bannerImage || a.coverImage.extraLarge)}" alt="${esc(name(a))}"><span>${esc(name(a))}</span>`;
+    if(i >= set.length){ b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
+    b.onclick = () => play(a);
+    return b;
+  }));
+  $("reel").style.animationDuration = set.length * 8 + "s";
+}
+let lastHome = "", lastExtras = "";
+async function home(){
+  // New releases: started in the last 90 days. Now airing: still releasing episodes.
+  const ymd = d => d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+  const now = new Date();
+  const list = args => `Page(perPage:50){media(type:ANIME,countryOfOrigin:"JP",isAdult:false,${args}){${F}}}`;
+  const data = await api(`query($from:FuzzyDateInt,$to:FuzzyDateInt){
+    fresh:${list("startDate_greater:$from,startDate_lesser:$to,status_in:[RELEASING,FINISHED],popularity_greater:1000,sort:START_DATE_DESC")}
+    airing:${list("status:RELEASING,sort:POPULARITY_DESC")}}`,
+    {from:ymd(new Date(now - 90*864e5)), to:ymd(new Date(+now + 864e5))});
+  if(!data){ if(!lastHome){ $("ribbon").hidden = true; $("fresh").textContent = $("airing").textContent = ""; } return; }
+  const now_ = JSON.stringify(data);
+  if(now_ === lastHome) return;
+  lastHome = now_;
+  $("fresh").replaceChildren(...data.fresh.media.slice(0,24).map(a => {
+    const c = card(a), d = a.startDate;
+    if(d.month && d.day) c.lastChild.querySelector("small").textContent = "Released " + new Date(d.year, d.month-1, d.day).toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"});
+    return c;
+  }));
+  $("airing").replaceChildren(...data.airing.media.slice(0,24).map(a => card(a, !!a.nextAiringEpisode)));
+  for(const id of ["fresh","airing"]) if(!$(id).children.length) $(id).textContent = "Nothing to show right now.";
+  startShow(data.fresh.media);
+  $("top10").replaceChildren(...data.airing.media.slice(0,10).map((a, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<b>${String(i+1).padStart(2,"0")}</b><div><img loading="lazy" src="${esc(a.coverImage.extraLarge)}" alt=""><span class="ttl">${esc(name(a))}</span></div>`;
+    b.onclick = () => play(a);
+    return b;
+  }));
+  // Shows with a wide (landscape) picture come first.
+  fillRibbon([...data.fresh.media, ...data.airing.media].sort((a, b) => !!b.bannerImage - !!a.bannerImage).slice(0,12));
+  tick();
+}
+
+let page = 1, request = 0, mode = "popular";
+async function browse(reset){
+  if(reset) page = 1;
+  const mine = ++request;
+  const v = {p:page, sort:["POPULARITY_DESC"]};
+  if(mode === "movies") v.f = "MOVIE";
+  if(mode === "tv") v.f = "TV";
+  if(["ova","ona","special"].includes(mode)) v.f = mode.toUpperCase();
+  if(mode === "airing"){ v.st = "RELEASING"; v.sort = ["SCORE_DESC"]; }
+  const pick = $("genre").value;
+  // These are AniList tags, not genres
+  const tags = {Cars:["Cars"], Demons:["Demons"], Game:["Video Games"], Harem:["Male Harem","Female Harem"], Historical:["Historical"], Josei:["Josei"], Kids:["Kids"], Magic:["Magic"], "Martial Arts":["Martial Arts"], Military:["Military"], Police:["Police"], Seinen:["Seinen"], Shoujo:["Shoujo"], Shounen:["Shounen"], "Super Power":["Super Power"], Vampire:["Vampire"]};
+  if(tags[pick]) v.t = tags[pick];
+  else if(pick) v.g = pick;
+  if($("search").value.trim()) v.q = $("search").value.trim();
+  const data = await api(`query($p:Int,$g:String,$q:String,$f:MediaFormat,$st:MediaStatus,$sort:[MediaSort],$t:[String]){Page(page:$p,perPage:24){pageInfo{hasNextPage}
+    media(type:ANIME,countryOfOrigin:"JP",isAdult:false,${v.q ? "" : NEW}genre:$g,search:$q,format:$f,status:$st,sort:$sort,tag_in:$t){${F}}}}`, v);
+  if(!data || mine !== request) return;
+  if(reset) $("all").replaceChildren();
+  $("all").append(...data.Page.media.map(a => card(a)));
+  $("empty").hidden = $("all").children.length > 0;
+  $("more").hidden = !data.Page.pageInfo.hasNextPage;
+  page++;
+}
+["Action","Adventure","Cars","Comedy","Demons","Drama","Ecchi","Fantasy","Game","Harem","Historical","Horror","Josei","Kids","Magic","Martial Arts","Mecha","Military","Music","Mystery","Psychological","Police","Romance","Sci-Fi","Seinen","Shoujo","Shounen","Slice of Life","Sports","Super Power","Supernatural","Thriller","Vampire"]
+  .forEach(g => $("genre").add(new Option(g, g)));
+let wait;
+$("search").oninput = () => { clearTimeout(wait); wait = setTimeout(() => browse(true), 600); };
+$("genre").onchange = async () => { if(!$("genre").value) $("search").value = ""; await browse(true); $("all").scrollIntoView({block:"nearest"}); };
+$("more").onclick = () => browse(false);
+$("player").addEventListener("close", () => $("screen").innerHTML = "");
+$("closePlayer").onclick = () => $("player").close();
+
+// Demo registration: saved only in this browser. The password is never stored.
+let user = null;
+try { user = JSON.parse(localStorage.getItem("animoreUser")); } catch(e){}
+if(user && !user.real) user = null; // old demo logins must sign in again
+function showUser(){
+  document.querySelectorAll(".me").forEach(b => { b.hidden = !user; b.onclick = () => $("account").click(); if(user) drawAvatar(b); });
+  $("account").hidden = $("account2").hidden = !!user;
+  $("hello").textContent = user ? "Hi, " + user.name : "";
+  $("account").textContent = $("account2").textContent = user ? "👤 Profile" : "Login";
+}
+$("account2").onclick = () => $("account").click();
+function save(){
+  try{ if(user) localStorage.setItem("animoreProfile:" + user.email, JSON.stringify({name:user.name, pic:user.pic})); }catch(e){}
+  try { user ? localStorage.setItem("animoreUser", JSON.stringify(user)) : localStorage.removeItem("animoreUser"); } catch(e){}
+  showUser();
+}
+// Photos, GIFs and videos are too big for localStorage, so they are kept in IndexedDB.
+function store(mode, work){
+  return new Promise((done, fail) => {
+    const open = indexedDB.open("animore", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("media");
+    open.onerror = () => fail(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction("media", mode), req = work(tx.objectStore("media"));
+      tx.oncomplete = () => { open.result.close(); done(req.result); };
+      tx.onerror = tx.onabort = () => { open.result.close(); fail(tx.error); };
+    };
+  });
+}
+const urls = {};
+async function media(key){
+  if(!urls[key]){
+    try{
+      const file = await store("readonly", m => m.get(key));
+      if(file && !(key.startsWith("bg:") && !["image/jpeg","image/png"].includes(file.type))) urls[key] ||= {url:URL.createObjectURL(file), video:file.type.startsWith("video/")};
+    }catch(e){}
+  }
+  return urls[key];
+}
+function element(m){
+  const el = document.createElement(m.video ? "video" : "img");
+  if(m.video){ el.muted = el.loop = el.autoplay = el.playsInline = true; }
+  else el.alt = "";
+  el.className = "fill";
+  el.src = m.url;
+  return el;
+}
+async function drawAvatar(box){
+  const who = user;
+  box.textContent = who.name.slice(0,2).toUpperCase();
+  const own = await media("pic:" + who.email);
+  if(user !== who) return;
+  if(own) return box.replaceChildren(element(own));
+  let src = who.pic;
+  if(!src && crypto.subtle){
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(who.email));
+    src = "https://gravatar.com/avatar/" + [...new Uint8Array(hash)].map(x => x.toString(16).padStart(2,"0")).join("") + "?s=128&d=404";
+  }
+  if(!src) return;
+  const img = element({url:src});
+  img.onload = () => { if(user === who) box.replaceChildren(img); };
+}
+async function drawCover(){
+  const who = user, own = await media("bg:" + who.email);
+  if(user !== who) return;
+  $("pCover").querySelector(".fill")?.remove();
+  if(own && !own.video) $("pCover").prepend(element(own));
+}
+const seconds = file => new Promise((done, fail) => {
+  const v = document.createElement("video"), url = URL.createObjectURL(file);
+  v.preload = "metadata";
+  v.onloadedmetadata = () => { URL.revokeObjectURL(url); done(v.duration); };
+  v.onerror = () => { URL.revokeObjectURL(url); fail(); };
+  v.src = url;
+});
+async function pickMedia(input, kind){
+  const file = input.files[0], who = user;
+  input.value = "";
+  if(!file || !who) return;
+  if(kind === "bg" && !["image/jpeg","image/png"].includes(file.type)) return alert("The background must be a JPG or PNG photo.");
+  if(file.size > 10 * 1024 * 1024) return alert("Choose a file smaller than 10 MB.");
+  try{
+    if(file.type.startsWith("video/") && !(await seconds(file) <= 10.5)) return alert("Choose a video of 10 seconds or less.");
+    const key = kind + ":" + who.email;
+    await store("readwrite", m => m.put(file, key));
+    if(urls[key]) URL.revokeObjectURL(urls[key].url);
+    delete urls[key];
+    showUser();
+    if(user === who){ drawAvatar($("pAv")); drawCover(); }
+  }catch(e){ alert("That file could not be saved. Try another one."); }
+}
+$("pFile").onchange = () => pickMedia($("pFile"), "pic");
+$("bgFile").onchange = () => pickMedia($("bgFile"), "bg");
+function showProfile(){
+  drawAvatar($("pAv"));
+  drawCover();
+  
+  $("pName").textContent = user.name;
+  $("pMail").textContent = user.email;
+  $("pEdit").value = user.name;
+  $("pRole").textContent = user.role === "admin" ? "Admin" : user.role === "staff" ? "Staff" : "Member";
+  $("staffLink").hidden = !["admin","staff"].includes(user.role);
+  $("pCount").textContent = comments.filter(c => c.name === user.name).length;
+}
+$("account").onclick = () => { if(!user) return $("reg").showModal(); showProfile(); $("prof").showModal(); };
+$("pForm").onsubmit = e => {
+  e.preventDefault();
+  const next = $("pEdit").value.trim();
+  if(!next) return;
+  comments.forEach(c => { if(c.name === user.name) c.name = next; });
+  user.name = next;
+  save(); keep(); showProfile();
+};
+$("pOut").onclick = () => { user = null; save(); $("prof").close(); };
+$("pClose").onclick = () => $("prof").close();
+$("skip").onclick = () => $("reg").close();
+// Real accounts through Supabase.
+const authMsg = t => $("authMsg").textContent = t;
+async function auth(path, body, method = "POST", token){
+  if(SUPABASE_KEY.startsWith("YOUR")) throw new Error("Login is not set up yet. Add the Supabase URL and key.");
+  const headers = {apikey:SUPABASE_KEY, "Content-Type":"application/json"};
+  if(token) headers.Authorization = "Bearer " + token;
+  let r;
+  try{ r = await fetch(SUPABASE_URL + "/auth/v1/" + path, {method, headers, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error("No connection. Check your internet and try again."); }
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok){
+    const text = j.msg || j.error_description || j.message || "Something went wrong. Try again.";
+    if(/invalid login credentials/i.test(text)) throw new Error("Wrong email or password. Tap “Forgot password?” or create an account.");
+    if(/email not confirmed/i.test(text)) throw new Error("Confirm your email first. Check your inbox and spam.");
+    throw new Error(text);
+  }
+  return j;
+}
+// Runs one request at a time and shows any error.
+let busy = false;
+async function run(work){
+  if(busy) return;
+  busy = true; authMsg("Please wait…");
+  try{ await work(); }catch(e){ authMsg(e.message); }
+  busy = false;
+}
+// Only decides whether the button is shown. The database rules do the real protection.
+async function getRole(token){
+  try{
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/my_role", {method:"POST", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + token, "Content-Type":"application/json"}, body:"{}"});
+    return r.ok ? await r.json() : "none";
+  }catch(e){ return "none"; }
+}
+function signedIn(account, role){
+  const email = account.email.toLowerCase();
+  let old = {};
+  try{ old = JSON.parse(localStorage.getItem("animoreProfile:" + email)) || {}; }catch(e){}
+  user = {name:$("name").value.trim() || old.name || account.user_metadata?.name || email.split("@")[0], email, pic:old.pic || "", real:true, role};
+  save(); authMsg(""); $("form").reset(); $("reg").close();
+}
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if($("form").classList.contains("joining")) return $("signup").click();
+  run(async () => {
+    const j = await auth("token?grant_type=password", {email:$("email").value.trim(), password:$("pw").value});
+    signedIn(j.user, await getRole(j.access_token));
+  });
+};
+// The first tap opens the register form, the second one creates the account.
+function join(on){
+  $("form").classList.toggle("joining", on);
+  const title = on ? "Create account" : "Log in or register";
+  $("rTitle").textContent = ui === "en" ? title : tr(title);
+  $("pw").autocomplete = on ? "new-password" : "current-password";
+  authMsg("");
+}
+$("toLogin").onclick = () => join(false);
+$("reg").addEventListener("close", () => { showReset(false); join(false); });
+$("signup").onclick = () => {
+  if(!$("form").classList.contains("joining")) return join(true);
+  if(!$("form").reportValidity()) return;
+  run(async () => {
+    const j = await auth("signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {email:$("email").value.trim(), password:$("pw").value, data:{name:$("name").value.trim()}});
+    if(j.access_token) signedIn(j.user, await getRole(j.access_token));
+    else authMsg("Check your email to confirm your account, then log in.");
+  });
+};
+let resetToken = "";
+function showReset(on){
+  $("form").hidden = on; $("reset").hidden = !on;
+  resetToken = ""; authMsg("");
+  if(on) $("rEmail").value = $("email").value;
+}
+$("forgot").onclick = () => showReset(true);
+$("rBack").onclick = () => showReset(false);
+$("rEmail").oninput = () => resetToken = "";
+$("rSend").onclick = () => {
+  if(!$("rEmail").reportValidity()) return;
+  run(async () => {
+    await auth("recover", {email:$("rEmail").value.trim()});
+    authMsg("If that email has an account, a code is on its way. Check spam too.");
+  });
+};
+$("reset").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    resetToken ||= (await auth("verify", {type:"recovery", email:$("rEmail").value.trim(), token:$("rCode").value.trim()})).access_token;
+    await auth("user", {password:$("rPw").value}, "PUT", resetToken);
+    const email = $("rEmail").value;
+    $("reset").reset(); showReset(false); $("email").value = email;
+    authMsg("Password changed. Log in with your new password.");
+  });
+};
+
+function route(){
+  const on = location.hash === "#watch";
+  $("home").hidden = on; $("site").hidden = !on;
+  scrollTo(0,0);
+}
+function search(text){
+  $("search").value = text; $("genre").value = ""; mode = "popular"; $("browseTitle").textContent = "Search results";
+  location.hash = "watch"; showBrowse(true); browse(true);
+  setTimeout(() => $("all").scrollIntoView(), 100);
+}
+let sugWait, sugAsk = 0;
+$("q").oninput = () => {
+  clearTimeout(sugWait);
+  const text = $("q").value.trim(), mine = ++sugAsk;
+  if(text.length < 2) return $("sug").replaceChildren();
+  sugWait = setTimeout(async () => {
+    const data = await api(`query($q:String){Page(perPage:6){media(type:ANIME,countryOfOrigin:"JP",isAdult:false,search:$q){${F}}}}`, {q:text});
+    if(mine !== sugAsk) return;
+    if(!data){ $("sug").textContent = "Anime data could not load. Check your internet, wait a minute, then refresh."; return; }
+    $("sug").replaceChildren(...data.Page.media.map(a => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<img src="${esc(a.coverImage.extraLarge)}" alt=""><span class="ttl">${esc(fullName(a))}</span>`;
+      b.onclick = () => play(a);
+      return b;
+    }));
+    if(!data.Page.media.length) $("sug").textContent = "No names found.";
+  }, 500);
+};
+$("find").onsubmit = e => { e.preventDefault(); search($("q").value); };
+$("watch").onclick = () => { showBrowse(false); location.hash = "watch"; };
+
+$("share").onclick = async () => {
+  try{
+    if(navigator.share) await navigator.share({title:"Animore", url:location.href});
+    else { await navigator.clipboard.writeText(location.href); $("share").textContent = "Link copied"; }
+  }catch(e){}
+};
+addEventListener("hashchange", route);
+// Your social page links
+$("telegram").href = "https://t.me/";
+$("discord").href = "https://discord.com/";
+
+$("find2").onclick = () => { showBrowse(true); browse(true); $("search").focus(); };
+$("back").onclick = () => { showBrowse(false); scrollTo(0,0); };
+const titles = {ova:"OVAs", ona:"ONAs", special:"Specials", movies:"Movies", tv:"TV Series", popular:"Most Popular", airing:"Top Airing"};
+document.querySelectorAll("[data-mode]").forEach(l => l.onclick = async e => {
+  l.closest("details").open = false;
+  if(l.dataset.mode === "home"){
+    // Always shows the first page, without following the link.
+    e.preventDefault();
+    history.pushState(null, "", location.pathname + location.search);
+    showBrowse(false); route();
+    return;
+  }
+  showBrowse(true);
+  mode = l.dataset.mode;
+  $("browseTitle").textContent = titles[mode];
+  $("genre").value = ""; $("search").value = "";
+  await browse(true);
+  $("browseTitle").scrollIntoView();
+});
+[...$("genre").options].slice(1).forEach(o => {
+  const b = document.createElement("button");
+  b.textContent = o.value;
+  b.onclick = async () => {
+    mode = "popular"; $("genre").value = o.value; $("search").value = "";
+    $("browseTitle").textContent = "Browse new anime";
+    showBrowse(true); await browse(true); $("browseTitle").scrollIntoView();
+  };
+  $("genres").appendChild(b);
+});
+
+// Comments: saved only in this browser until you connect a database
+let comments = [], order = "new";
+try{ comments = JSON.parse(localStorage.getItem("animoreComments")) || []; }catch(e){}
+function drawComments(){
+  const list = [...comments].sort((a,b) => order === "top" ? b.likes - a.likes : b.time - a.time);
+  $("clist").replaceChildren(...list.map(c => {
+    const d = document.createElement("div");
+    d.className = "cm";
+    d.innerHTML = `<header><div class="av">${esc(c.name.slice(0,2).toUpperCase())}</div><div><b>${esc(c.name)}</b><br>${new Date(c.time).toLocaleDateString()}</div></header><p>${esc(c.text)}</p><small>${esc(c.title)}</small><button>♥ ${Number(c.likes)}</button>`;
+    d.querySelector("button").onclick = () => { c.likes = c.liked ? c.likes-1 : c.likes+1; c.liked = !c.liked; keep(); };
+    return d;
+  }));
+  if(!list.length) $("clist").textContent = "No comments yet. Be the first to write one.";
+}
+function keep(){
+  try{ localStorage.setItem("animoreComments", JSON.stringify(comments)); }catch(e){}
+  drawComments();
+}
+$("cform").onsubmit = e => {
+  e.preventDefault();
+  if(!user){ $("reg").showModal(); return; }
+  comments.push({name:user.name || "User", title:$("ctitle").value.trim(), text:$("ctext").value.trim(), time:Date.now(), likes:0});
+  e.target.reset(); keep();
+};
+for(const [id, o] of [["newest","new"],["topc","top"]]) $(id).onclick = () => {
+  order = o;
+  $("newest").setAttribute("aria-pressed", o === "new");
+  $("topc").setAttribute("aria-pressed", o === "top");
+  drawComments();
+};
+$("showC").onchange = () => $("cbox").hidden = !$("showC").checked;
+$("share2").onclick = async () => {
+  try{
+    if(navigator.share) await navigator.share({title:"Animore", url:location.href});
+    else { await navigator.clipboard.writeText(location.href); $("share2").textContent = "Link copied"; }
+  }catch(e){}
+};
+drawComments();
+$("gmore").onclick = () => $("gmore").textContent = $("genres").classList.toggle("less") ? "Show More" : "Show Less";
+$("community").href = $("telegram").href;
+// Closes the menu from its button, a tap on the dark area, or the Escape key.
+document.addEventListener("click", e => {
+  const menu = $("drawer"), onButton = e.target.closest("#closeMenu"), outside = !menu.contains(e.target);
+  if(!menu.open || !(onButton || outside)) return;
+  e.preventDefault(); e.stopPropagation();
+  menu.removeAttribute("open");
+}, true);
+document.addEventListener("keydown", e => { if(e.key === "Escape") $("drawer").removeAttribute("open"); });
+// The button shows which titles are on now.
+const langNames = {en:"English", jp:"日本語", km:"ខ្មែរ"};
+const nextLang = () => ({en:"jp", jp:"km", km:"en"})[lang] || "jp";
+function showTitleLang(){ $("lang").textContent = "Titles: " + (langNames[lang] || "English") + " → " + langNames[nextLang()]; }
+showTitleLang();
+// Redraws the anime in place, so it also works where the browser blocks saved settings.
+$("lang").onclick = async () => {
+  $("drawer").removeAttribute("open");
+  lang = nextLang();
+  try{ localStorage.setItem("animoreLang", lang); }catch(e){}
+  showTitleLang();
+  lastHome = lastExtras = "";
+  await home(); await extras();
+  if(!$("browse").hidden) await browse(true);
+};
+[...$("genre").options].slice(1).forEach(o => {
+  const b = document.createElement("button");
+  b.textContent = o.value;
+  b.onclick = async () => {
+    $("drawer").open = false;
+    showBrowse(true);
+    mode = "popular"; $("genre").value = o.value; $("search").value = "";
+    $("browseTitle").textContent = "Browse new anime";
+    await browse(true); $("browseTitle").scrollIntoView();
+  };
+  $("menuGenres").appendChild(b);
+});
+$("prevS").onclick = () => feature(pick - 1);
+$("nextS").onclick = () => feature(pick + 1);
+// Swipe the spotlight on phones
+let touchX = 0;
+$("show").addEventListener("touchstart", e => touchX = e.touches[0].clientX, {passive:true});
+$("show").addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - touchX; if(picks.length && Math.abs(d) > 50) feature(pick + (d < 0 ? 1 : -1)); }, {passive:true});
+// Section titles slide in as you scroll to them
+const titleSeen = new IntersectionObserver(list => list.forEach(x => { if(x.isIntersecting){ x.target.classList.add("rise"); titleSeen.unobserve(x.target); } }));
+document.querySelectorAll("#feed h2").forEach(h => titleSeen.observe(h));
+route(); showUser(); home(); extras(); setInterval(tick, 1000);
+
+// Shows the result when someone returns from the link in the confirmation email.
+function emailLink(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  const ok = p.get("type") === "signup" && p.has("access_token"), failed = p.has("error_description");
+  if(!ok && !failed) return;
+  // Removes the token from the address bar.
+  history.replaceState(null, "", location.pathname + location.search);
+  if(!$("reg").open) $("reg").showModal();
+  authMsg(ok ? "✅ Email confirmed! You can log in now." : "That email link has expired or was already used. Try logging in.");
+}
+emailLink();
+addEventListener("hashchange", emailLink);
+
+// New anime appear by themselves: check every 30 minutes, and when someone returns to the page.
+let checked = Date.now();
+async function refresh(){
+  if(document.hidden || $("player").open) return;
+  checked = Date.now();
+  await home(); await extras();
+  for(let i = timers.length - 1; i >= 0; i--) if(!timers[i][0].isConnected) timers.splice(i, 1);
+}
+setInterval(refresh, 30*60*1000);
+document.addEventListener("visibilitychange", () => { if(Date.now() - checked > 10*60*1000) refresh(); });
+</script>
+<script>
+// Falling sakura blossoms
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches) for(let i = 0; i < 22; i++){
+  const p = document.createElement("i"), r = Math.random;
+  p.className = "sakura"; p.setAttribute("aria-hidden", "true");
+  p.style.cssText = `left:${r()*100}vw;--s:${8+r()*10}px;--x:${r()*200-100}px;animation-duration:${9+r()*9}s,${2+r()*3}s;animation-delay:${-r()*18}s,${-r()*3}s`;
+  document.body.append(p);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://*.supabase.co https://graphql.anilist.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Animore Staff</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0d0a1f;color:#f4efff;font:15px/1.6 system-ui,sans-serif;padding:20px}
+main{max-width:620px;margin:auto}
+h1{color:#ff7eb6}h2{font-size:19px;margin-top:0}
+section,#login{background:#1a1438;border:1px solid #ffffff1c;border-radius:18px;padding:20px;margin-bottom:18px}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;color:#ffd58a;font-size:13px}
+input,select,button{font:inherit;color:#f4efff;padding:11px 14px;border-radius:12px;border:1px solid #3a3066;background:#0d0a1f;width:100%}
+button{cursor:pointer;width:auto}
+button:disabled{opacity:.5;cursor:default}
+.main{background:linear-gradient(110deg,#ff7eb6,#ffd58a);color:#2a0b1b;border:0;font-weight:700}
+ul{list-style:none;padding:0;margin:8px 0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff1c;overflow-wrap:anywhere}
+li img{width:36px;height:52px;object-fit:cover;border-radius:6px}
+li span{flex:1}
+progress{width:100%}
+#msg{position:sticky;bottom:10px;background:#000c;color:#ffd58a;padding:10px 14px;border-radius:12px}
+#msg:empty,[hidden]{display:none!important}
+.sakura{position:fixed;top:-30px;z-index:40;width:var(--s);height:calc(var(--s)*.8);border-radius:100% 0 100% 40%;background:linear-gradient(135deg,#ffe3ef,#ff8fc0);box-shadow:0 0 8px #ff7eb680;opacity:.75;pointer-events:none;animation:drop linear infinite,flow ease-in-out infinite alternate}
+@keyframes drop{to{top:105vh;transform:translateX(var(--x)) rotate(540deg)}}
+@keyframes flow{from{translate:-22px 0;scale:1 1}to{translate:22px 0;scale:.55 1}}
+body{background:radial-gradient(circle at 10% 0%,#5b2a9a88,transparent 40%),radial-gradient(circle at 90% 20%,#ff5fa244,transparent 35%),#0d0a1f;background-attachment:fixed;min-height:100vh}
+h1{font:800 34px serif;text-align:center;background:linear-gradient(100deg,#fff,#ff7eb6,#ffd58a,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+section,#login{background:#1a1438d9;border-color:#ffd58a40;box-shadow:0 24px 60px #000a;animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+section+section{animation-delay:.15s}
+input,select,button{transition:box-shadow .3s,border-color .3s,translate .25s}
+input:focus,select:focus{outline:0;border-color:#ff7eb6;box-shadow:0 0 0 4px #ff7eb633}
+button:hover:not(:disabled){translate:0 -2px;box-shadow:0 8px 24px #ff7eb64d}
+@keyframes rise{from{opacity:0;translate:0 30px;filter:blur(8px)}}
+@keyframes shine{to{background-position:-300% 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Animore Staff</h1>
+<form id="login">
+  <label>Email<input id="email" type="email" autocomplete="username" required></label>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="main">Log in</button>
+</form>
+
+<div id="panel" hidden>
+  <p><span id="who"></span> <button id="out">Log out</button></p>
+
+  <section>
+    <h2>Upload an episode</h2>
+    <form id="find">
+      <label>Find the anime<input id="q" required></label>
+      <button>Search</button>
+    </form>
+    <ul id="found"></ul>
+    <form id="up">
+      <p id="chosen">No anime chosen yet.</p>
+      <label>Episode number<input id="ep" type="number" min="1" step="1" required></label>
+      <label>Audio<select id="audio"><option value="sub">SUB</option><option value="dub">DUB</option></select></label>
+      <label>Video file (MP4 or WebM)<input id="video" type="file" accept="video/mp4,video/webm" required></label>
+      <label>English subtitles (optional, .vtt or .srt)<input id="s_en" type="file" accept=".vtt,.srt"></label>
+      <label>Khmer subtitles (optional)<input id="s_km" type="file" accept=".vtt,.srt"></label>
+      <label>Hindi subtitles (optional)<input id="s_hi" type="file" accept=".vtt,.srt"></label>
+      <progress id="bar" max="100" value="0" hidden></progress>
+      <button class="main" id="send">Upload</button>
+    </form>
+  </section>
+
+  <div id="admin" hidden>
+    <section>
+      <h2>Staff who can upload</h2>
+      <form id="add">
+        <label>Their account email<input id="staff" type="email" required></label>
+        <button class="main">Allow video uploads</button>
+      </form>
+      <ul id="list"></ul>
+    </section>
+    <section>
+      <h2>Latest videos</h2>
+      <ul id="vids"></ul>
+    </section>
+  </div>
+</div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+// Use the same two values as in index.html (Supabase > Project Settings > API). Never the service_role key.
+const SUPABASE_URL = "https://bdedzfeujajpwifaeytc.supabase.co", SUPABASE_KEY = "sb_publishable_W94gjkoGEDmNsGTmtBbhsQ_NboaYwF3";
+
+const $ = id => document.getElementById(id);
+let session = null, anime = null, busy = false;
+const say = t => $("msg").textContent = t;
+
+async function request(path, {method = "POST", body, token, prefer} = {}){
+  if(SUPABASE_KEY.startsWith("YOUR")) throw new Error("Add your Supabase URL and key in staff.html first.");
+  const headers = {apikey:SUPABASE_KEY, "Content-Type":"application/json"};
+  if(token) headers.Authorization = "Bearer " + token;
+  if(prefer) headers.Prefer = prefer;
+  const r = await fetch(SUPABASE_URL + path, {method, headers, body:body && JSON.stringify(body)});
+  const text = await r.text();
+  let j = null;
+  try{ j = JSON.parse(text); }catch(e){}
+  if(!r.ok) throw new Error(j?.msg || j?.error_description || j?.message || "Request failed (" + r.status + ")");
+  return j;
+}
+const keepSession = j => session = {token:j.access_token, refresh:j.refresh_token, ends:Date.now() + (j.expires_in || 3600) * 1000};
+// Renews the login when less than 10 minutes remain, so long sessions and big uploads don't fail.
+async function token(){
+  if(!session) throw new Error("Please log in.");
+  if(session.ends - Date.now() < 600000) keepSession(await request("/auth/v1/token?grant_type=refresh_token", {body:{refresh_token:session.refresh}}));
+  return session.token;
+}
+const api = async (path, options = {}) => request(path, {...options, token:await token()});
+const rpc = (name, body = {}) => api("/rest/v1/rpc/" + name, {body});
+
+// One task at a time; every error is shown.
+async function run(work){
+  if(busy) return say("Please wait for the current task to finish.");
+  busy = true; say("Please wait…");
+  try{ await work(); }catch(e){ say(e.message); }
+  busy = false;
+}
+function row(text, label, action, img){
+  const li = document.createElement("li"), span = document.createElement("span");
+  if(img){ const i = document.createElement("img"); i.src = img; i.alt = ""; li.append(i); }
+  span.textContent = text;
+  li.append(span);
+  if(label){ const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = action; li.append(b); }
+  return li;
+}
+
+$("login").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    keepSession(await request("/auth/v1/token?grant_type=password", {body:{email:$("email").value.trim(), password:$("pw").value}}));
+    const role = await rpc("my_role");
+    if(!["admin","staff"].includes(role)){ session = null; throw new Error("This account is not staff. Ask an admin to add you."); }
+    const admin = role === "admin";
+    $("who").textContent = $("email").value.trim() + (admin ? " (Admin)" : " (Staff)");
+    $("login").reset(); $("login").hidden = true; $("panel").hidden = false; $("admin").hidden = !admin;
+    if(admin){ await loadStaff(); await loadVideos(); }
+    say("");
+  });
+};
+$("out").onclick = () => location.reload();
+
+$("find").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    const r = await fetch("https://graphql.anilist.co", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+      query:"query($q:String){Page(perPage:6){media(type:ANIME,search:$q,isAdult:false){id seasonYear title{english romaji} coverImage{medium}}}}",
+      variables:{q:$("q").value.trim()}})});
+    const list = (await r.json()).data?.Page.media;
+    if(!list) throw new Error("Anime search failed. Wait a minute and try again.");
+    $("found").replaceChildren(...list.map(a => {
+      const title = (a.title.english || a.title.romaji) + (a.seasonYear ? " (" + a.seasonYear + ")" : "");
+      return row(title, "Choose", () => {
+        if(busy) return;
+        anime = {id:a.id, title}; $("chosen").textContent = "Chosen: " + title; $("found").replaceChildren();
+      }, a.coverImage.medium);
+    }));
+    say(list.length ? "" : "No anime found.");
+  });
+};
+
+// XMLHttpRequest is used because it can report upload progress.
+async function put(path, file, type){
+  const t = await token();
+  return new Promise((done, fail) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", SUPABASE_URL + "/storage/v1/object/videos/" + path);
+    x.setRequestHeader("apikey", SUPABASE_KEY);
+    x.setRequestHeader("Authorization", "Bearer " + t);
+    x.setRequestHeader("Content-Type", type);
+    x.upload.onprogress = e => { if(e.lengthComputable) $("bar").value = e.loaded / e.total * 100; };
+    x.onload = () => {
+      if(x.status < 300) return done();
+      let m = "";
+      try{ m = JSON.parse(x.responseText).message; }catch(e){}
+      fail(new Error("Upload failed: " + (m || x.status)));
+    };
+    x.onerror = () => fail(new Error("Upload failed. Check your internet connection."));
+    x.send(file);
+  });
+}
+// The video player only reads .vtt, so .srt files are converted.
+async function toVtt(file){
+  let text = (await file.text()).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  if(!text.startsWith("WEBVTT")) text = "WEBVTT\n\n" + text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+  return new Blob([text], {type:"text/vtt"});
+}
+$("up").onsubmit = e => {
+  e.preventDefault();
+  run(async () => {
+    if(!anime) throw new Error("Search and choose the anime first.");
+    const episode = Number($("ep").value), audio = $("audio").value, file = $("video").files[0];
+    if(!["video/mp4","video/webm"].includes(file.type)) throw new Error("The video must be MP4 or WebM.");
+    const same = await api(`/rest/v1/videos?select=episode&anime_id=eq.${anime.id}&episode=eq.${episode}&audio=eq.${audio}`, {method:"GET"});
+    if(same.length) throw new Error("That episode is already uploaded. An admin can delete it first.");
+    const base = `${anime.id}/${episode}-${audio}-${Date.now()}`, subs = {};
+    const path = base + (file.type === "video/webm" ? ".webm" : ".mp4");
+    $("send").disabled = true; $("bar").hidden = false; $("bar").value = 0;
+    try{
+      say("Uploading… keep this page open.");
+      await put(path, file, file.type);
+      for(const k of ["en","km","hi"]){
+        const s = $("s_" + k).files[0];
+        if(!s) continue;
+        subs[k] = `${base}-${k}.vtt`;
+        await put(subs[k], await toVtt(s), "text/vtt");
+      }
+      await api("/rest/v1/videos", {body:{anime_id:anime.id, title:anime.title, episode, audio, path, subs}});
+    }finally{ $("send").disabled = false; $("bar").hidden = true; }
+    say(`Uploaded ${anime.title}, episode ${episode} (${audio}).`);
+    $("video").value = $("s_en").value = $("s_km").value = $("s_hi").value = "";
+    $("ep").value = episode + 1;
+    if(!$("admin").hidden) await loadVideos();
+  });
+};
+
+async function loadStaff(){
+  const rows = await api("/rest/v1/profiles?select=email&role=eq.staff&order=email", {method:"GET"});
+  $("list").replaceChildren(...rows.map(r => row(r.email, "Remove", () => run(() => setStaff(r.email, false)))));
+  if(!rows.length) $("list").textContent = "No upload staff yet.";
+}
+async function setStaff(email, allow){
+  email = email.toLowerCase();
+  const changed = await api("/rest/v1/profiles?role=neq.admin&email=eq." + encodeURIComponent(email),
+    {method:"PATCH", body:{role:allow ? "staff" : "none"}, prefer:"return=representation"});
+  if(!changed.length) throw new Error("No staff account found with that email. They must create an account first. Admins can't be changed here.");
+  await loadStaff();
+  say(allow ? email + " can now upload videos." : email + " can no longer upload.");
+}
+$("add").onsubmit = e => {
+  e.preventDefault();
+  run(async () => { await setStaff($("staff").value.trim(), true); $("add").reset(); });
+};
+
+async function loadVideos(){
+  const rows = await api("/rest/v1/videos?select=anime_id,title,episode,audio,path,subs&order=created_at.desc&limit=100", {method:"GET"});
+  $("vids").replaceChildren(...rows.map(v => row(`${v.title || "AniList " + v.anime_id}, episode ${v.episode} (${v.audio})`, "Delete", e => {
+    const b = e.target;
+    // A second click confirms.
+    if(b.textContent === "Delete") return void (b.textContent = "Confirm delete");
+    run(async () => {
+      await api("/rest/v1/videos?path=eq." + encodeURIComponent(v.path), {method:"DELETE"});
+      await api("/storage/v1/object/videos", {method:"DELETE", body:{prefixes:[v.path, ...Object.values(v.subs || {})]}});
+      await loadVideos();
+      say("Video deleted.");
+    });
+  })));
+  if(!rows.length) $("vids").textContent = "No videos yet.";
+}
+addEventListener("beforeunload", e => { if($("send").disabled) e.preventDefault(); });
+</script>
+<script>
+// Falling sakura blossoms
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches) for(let i = 0; i < 22; i++){
+  const p = document.createElement("i"), r = Math.random;
+  p.className = "sakura"; p.setAttribute("aria-hidden", "true");
+  p.style.cssText = `left:${r()*100}vw;--s:${8+r()*10}px;--x:${r()*200-100}px;animation-duration:${9+r()*9}s,${2+r()*3}s;animation-delay:${-r()*18}s,${-r()*3}s`;
+  document.body.append(p);
+}
+</script>
+</body>
+</html>
